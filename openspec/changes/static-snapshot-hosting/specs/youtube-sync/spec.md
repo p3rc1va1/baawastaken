@@ -7,11 +7,15 @@ Keeps the site's copy of YouTube data (videos and thumbnails) up to date by capt
 ## ADDED Requirements
 
 ### Requirement: Scheduled sync
-A scheduled job SHALL check YouTube about every 5 minutes, at minutes offset from the top of the hour, and SHALL also be startable by hand. Runs SHALL never overlap, and the job SHALL use only free services.
+A reliable timer outside GitHub SHALL start the job about every 5 minutes, at minutes offset from the top of the hour, with GitHub's own schedule kept as a backup. The job SHALL also be startable by hand. Runs SHALL never overlap, and the job SHALL use only free services.
 
 #### Scenario: Regular checks
-- **WHEN** a day passes with GitHub's scheduler working normally
-- **THEN** the job has run roughly every 5 minutes, allowing for GitHub's best-effort delays
+- **WHEN** a day passes
+- **THEN** the job has run roughly every 5 minutes
+
+#### Scenario: Primary timer fails
+- **WHEN** the external timer cannot start the job (for example its token expired)
+- **THEN** the job still runs on GitHub's own schedule, and the failure is visible in the timer's logs
 
 #### Scenario: Manual run
 - **WHEN** the owner starts the job by hand

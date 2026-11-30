@@ -2,7 +2,7 @@
 
 The home page of **BaaWasTaken**: a cozy pixel-art room with a shelf of links to every channel (YouTube, Twitch, Kick, Discord, Instagram, TikTok, Ko-fi), a TV showing the newest YouTube upload, and a "Say hi" card.
 
-It is a static [Astro](https://astro.build) site served from [Cloudflare](https://developers.cloudflare.com/workers/static-assets/) as plain static files: no code runs when someone visits. A scheduled GitHub Actions job keeps the latest YouTube video up to date (see below).
+It is a static [Astro](https://astro.build) site served from [Cloudflare](https://developers.cloudflare.com/workers/static-assets/) as plain static files: no code runs when someone visits. A GitHub Actions job, started every 5 minutes by a small separate Cloudflare timer, keeps the latest YouTube video up to date (see below).
 
 ## Run it
 
@@ -52,7 +52,7 @@ After changing the share image's look (`src/pages/og.astro`), run `npm run og` a
 
 ## How the latest video gets onto the page (YouTube sync)
 
-A GitHub Actions workflow, `.github/workflows/youtube-sync.yml`, runs `scripts/youtube-sync.ts` about every 5 minutes (cron `2-59/5 * * * *`; GitHub's scheduler is best-effort, so runs can be late):
+A GitHub Actions workflow, `.github/workflows/youtube-sync.yml`, runs `scripts/youtube-sync.ts` about every 5 minutes. A separate Cloudflare Worker starts it (see "The sync timer" below), and the workflow's own cron `2-59/5 * * * *` is a backup: GitHub's scheduler ran it only 3–4 times a day.
 
 1. It reads the channel's public RSS feed and picks the newest **long-form** upload. Shorts (links under `/shorts/`) are skipped.
 2. It stores that video's thumbnail as `public/yt/<id>.jpg` and writes `src/data/youtube.json`. Once an hour it re-downloads the thumbnail to catch a replaced one, and it deletes thumbnails no longer used.
@@ -67,7 +67,16 @@ Visitors' browsers never contact YouTube until they press play (the thumbnail is
 
 **If GitHub disables it:** GitHub turns scheduled workflows off after 60 days with no repository activity. The workflow guards against this: when the newest commit is more than 45 days old, a run adds one empty commit (`scripts/keepalive.sh`). If it was switched off anyway, open Actions → `youtube-sync` → *Enable workflow*, then run it once.
 
-**Later, if you need code per request** (view counts, likes), add it under `/api/*` only: put `main` back in `wrangler.jsonc` with `run_worker_first: ["/api/*"]`. No page may depend on it to render.
+### The sync timer
+
+`worker/sync-trigger.ts` is a tiny Cloudflare Worker, `baawastaken-sync-trigger`, separate from the site (config: `worker/wrangler.jsonc`). Its cron fires at minutes 2, 7, 12, … 57 and asks GitHub to run `youtube-sync` on `main`. It has no URL and no routes, so visitors can never run it; the site itself stays pure static files. It uses 288 of the free plan's 100,000 daily Worker invocations.
+
+- **Deploy it by hand.** Cloudflare's Git build only deploys the site, so after changing anything in `worker/`, run `npx wrangler deploy -c worker/wrangler.jsonc`.
+- **Its token.** It needs `GITHUB_DISPATCH_TOKEN`: a fine-grained GitHub token for this repository only, with *Actions: Read and write*. Set it with `npx wrangler secret put GITHUB_DISPATCH_TOKEN -c worker/wrangler.jsonc`.
+- **Renewing the token.** Fine-grained tokens expire. Before that date, create a new one the same way and run the `secret put` command again (no redeploy needed).
+- **What an expired token looks like.** In `gh run list --workflow youtube-sync`, the `workflow_dispatch` runs stop and only occasional `schedule` runs appear. In Cloudflare → Workers & Pages → `baawastaken-sync-trigger` → Logs, each tick shows `sync-trigger: GitHub responded 401 (token expired or revoked?)`.
+
+**Later, if you need code per request** (view counts, likes), add it under `/api/*` only: put `main` back in the site's `wrangler.jsonc` with `run_worker_first: ["/api/*"]`. That Worker also receives every URL that matches no file, so its `fetch` handler must serve the 404 page for anything outside `/api/*`. No page may depend on it to render.
 
 ## Deploying
 
@@ -87,6 +96,7 @@ src/data/         links and site text
 src/styles/       tokens.css, base.css, motion.css
 src/lib/youtube/ feed parser and snapshot format (shared by the build and the sync)
 scripts/          YouTube sync, keep-alive, avatar and share-image generators
+worker/           the sync timer Worker (separate from the site; worker/wrangler.jsonc)
 .github/          the youtube-sync workflow
 public/           favicons, share image, _headers, robots.txt, yt/ (synced thumbnails)
 tests/            unit tests; tests/e2e drives a real browser

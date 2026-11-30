@@ -34,6 +34,13 @@ Apply and archive this change before `add-seo-and-notes` and `add-game-pages`. T
 - [x] 5.2 Update `tests/e2e/delivery.e2e.ts` to serve `dist/` as static files and check that the homepage and a thumbnail come back with status 200 and the expected headers. Verify that the e2e suite passes.
 - [ ] 5.3 **[you]** Deploy. Verify that `curl -I https://baawastaken.com/` and `/yt/<id>.jpg` return 200, `/yt-thumb/<id>` returns 404, and the Cloudflare Worker metrics show no invocations after the deploy.
 
-## 6. End-to-end check
+## 6. Reliable trigger
 
-- [ ] 6.1 **[you]** Upload (or schedule) a long-form video, then a Short. Verify that the TV shows the long-form video within about 25 minutes through a bot commit and deploy, and that the Short never appears.
+- [x] 6.1 Write `worker/sync-trigger.ts` (scheduled-only, no `fetch`) with its own `worker/wrangler.jsonc` (`baawastaken-sync-trigger`, cron `2-59/5 * * * *`, no routes, `workers_dev: false`, `preview_urls: false`); the site's `wrangler.jsonc` stays assets-only. Verify with unit tests over a mocked fetch (URL, headers and body; a 204 success; a 401 and a network error logged without the token), that `npx wrangler deploy --dry-run -c worker/wrangler.jsonc` succeeds, that `wrangler dev --test-scheduled` runs the handler, and that the e2e suite (including 404s) passes.
+- [ ] 6.2 **[you]** Create a fine-grained GitHub token (this repo only, Actions read and write, longest expiry) and run `npx wrangler secret put GITHUB_DISPATCH_TOKEN -c worker/wrangler.jsonc`. Verify that `npx wrangler secret list -c worker/wrangler.jsonc` shows it.
+- [ ] 6.3 **[you]** Deploy the timer: `npx wrangler deploy -c worker/wrangler.jsonc`. Verify that `gh run list --workflow youtube-sync` shows `workflow_dispatch` runs about every 5 minutes for an hour, and that the Worker metrics show only scheduled invocations.
+- [x] 6.4 Update the README: how the trigger works, renewing the token, and what an expired token looks like. Verify that the README matches `worker/wrangler.jsonc` and the Worker.
+
+## 7. End-to-end check
+
+- [ ] 7.1 **[you]** Upload (or schedule) a long-form video, then a Short. Verify that the TV shows the long-form video within about 25 minutes through a bot commit and deploy, and that the Short never appears.

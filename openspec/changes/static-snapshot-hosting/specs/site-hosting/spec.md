@@ -11,7 +11,7 @@ Code that runs per request SHALL be limited to paths under `/api/*`, used only f
 
 #### Scenario: No interactive features yet
 - **WHEN** the site has no `/api/*` endpoints
-- **THEN** the deployment contains no per-request code at all
+- **THEN** the site's deployment contains no code at all
 
 ### Requirement: Deploy on content sync
 A push to `main` made by the scheduled YouTube sync SHALL build and deploy the site exactly like any other push.
@@ -40,3 +40,7 @@ All pages and assets SHALL be served from pre-built static files, with no per-re
 #### Scenario: Heavy traffic
 - **WHEN** the site receives far more than 100,000 page views in a day
 - **THEN** every page view is still served normally at no cost
+
+#### Scenario: Scheduled timer present
+- **WHEN** the scheduled timer that starts the YouTube sync is deployed
+- **THEN** it is separate from the site, and no page, asset or 404 request invokes it

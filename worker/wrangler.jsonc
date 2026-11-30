@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The YouTube sync timer: a separate Worker from the site, so the site itself stays pure static
+  // files. It has no routes, no workers.dev URL and no fetch handler, so no request can run it.
+  // Every 5 minutes the cron starts the youtube-sync GitHub workflow.
+  // Deploy by hand (Cloudflare's Git build only deploys the site): npx wrangler deploy -c worker/wrangler.jsonc
+  // Secret:                                                  npx wrangler secret put GITHUB_DISPATCH_TOKEN -c worker/wrangler.jsonc
+  "name": "baawastaken-sync-trigger",
+  "main": "sync-trigger.ts",
+  "compatibility_date": "2026-11-22",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": ["2-59/5 * * * *"]
+  }
+}
