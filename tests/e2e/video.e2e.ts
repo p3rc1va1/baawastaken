@@ -94,3 +94,25 @@ test('with no captured video the TV offers "Watch on YouTube" instead', async ({
   test.skip(await haveVideo(page), 'the snapshot names a video, so the fallback is not shown (covered by tests/tv.test.ts)');
   await expect(page.locator('.fallback-link')).toHaveAttribute('href', 'https://www.youtube.com/@BaaWasTaken');
 });
+
+for (const width of [375, 768, 1280]) {
+  test(`the screen is 16:9 and the thumbnail and the player fill it exactly at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    test.skip(!(await haveVideo(page)), 'the snapshot names no video');
+    await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title>' }));
+    const screen = page.locator('.tv-col .screen');
+    const inner = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+    const s = (await screen.boundingBox())!;
+    expect(Math.abs(s.width / s.height - 16 / 9)).toBeLessThan(0.05);
+    const thumb = await inner('.tv-col .thumb');
+    expect(Math.abs(thumb.width / thumb.height - 16 / 9)).toBeLessThan(0.05);
+    expect(thumb.width).toBeGreaterThanOrEqual(s.width - 8.5); // inside the 4px border
+    await page.locator('.tv-col .video-link').click();
+    const frame = await inner('.tv-col iframe.embed');
+    expect(Math.abs(frame.width / frame.height - 16 / 9)).toBeLessThan(0.05);
+    expect(frame.x).toBeGreaterThanOrEqual(s.x);
+    expect(frame.x + frame.width).toBeLessThanOrEqual(s.x + s.width);
+    expect(frame.y + frame.height).toBeLessThanOrEqual(s.y + s.height);
+  });
+}
