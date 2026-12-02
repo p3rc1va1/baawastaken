@@ -42,7 +42,7 @@ test('Play swaps the thumbnail for a privacy-friendly player titled with the vid
   await page.route('https://www.youtube-nocookie.com/**', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub player</title>' }),
   );
-  const id = await page.locator('.screen').getAttribute('data-video-id');
+  const id = await page.locator('.tv-col .screen').getAttribute('data-video-id');
   const title = (await page.locator('.tv-title').textContent())!.trim();
 
   await page.locator('.video-link').click();

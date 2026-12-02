@@ -1,17 +1,37 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import { serializeJsonLd } from '../lib/json-ld';
 import wordmark from '@fontsource/jersey-20/files/jersey-20-latin-400-normal.woff2?url';
 
 interface Props {
-  /** Overrides the default title (used by the 404 page). */
+  /** Overrides the default title. */
   title?: string;
-  /** Keep the page out of search results. */
+  /** Overrides the default description. */
+  description?: string;
+  /** Path of this page on the site (for example `/blog/hello`). Defaults to the homepage. */
+  canonicalPath?: string;
+  /** Social preview image path or URL. Defaults to the site-wide image. */
+  ogImage?: string;
+  /** Keep the page out of search results. Such a page carries no canonical tag. */
   noindex?: boolean;
+  /** Structured data blocks, each serialised into its own JSON-LD script. */
+  jsonLd?: readonly object[];
+  /** Open Graph type. */
+  ogType?: 'website' | 'article';
 }
 
-const { title = site.title, noindex = false } = Astro.props;
-const image = new URL('/og.png', site.canonicalUrl).href;
+const {
+  title = site.title,
+  description = site.description,
+  canonicalPath = '/',
+  ogImage = '/og.png',
+  noindex = false,
+  jsonLd = [],
+  ogType = 'website',
+} = Astro.props;
+const canonicalUrl = new URL(canonicalPath, site.canonicalUrl).href;
+const image = new URL(ogImage, site.canonicalUrl).href;
 const imageAlt = 'baawastaken: a cozy pixel-art room with shelves of links to every channel';
 ---
 
@@ -21,10 +41,10 @@ const imageAlt = 'baawastaken: a cozy pixel-art room with shelves of links to ev
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
     <meta name="theme-color" content={site.themeColor} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={site.canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -32,11 +52,11 @@ const imageAlt = 'baawastaken: a cozy pixel-art room with shelves of links to ev
 
     <link rel="preload" href={wordmark} as="font" type="font/woff2" crossorigin />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.brand} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={site.description} />
-    <meta property="og:url" content={site.canonicalUrl} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -44,9 +64,12 @@ const imageAlt = 'baawastaken: a cozy pixel-art room with shelves of links to ev
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />
+
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={serializeJsonLd(block)} />)}
+    <slot name="head" />
   </head>
   <body>
     <slot />

@@ -1,0 +1,217 @@
+---
+import { thumbPath, watchUrl } from '../lib/youtube/feed.ts';
+import { sprites } from '../sprites';
+import Sprite from './Sprite.astro';
+
+interface Props {
+  /** A captured video (ID and title from the YouTube snapshot), or null when it is not captured yet. */
+  video: { id: string; title: string } | null;
+  /** Where the plain "Watch on YouTube" screen leads when there is no captured video. */
+  fallbackHref: string;
+}
+
+const { video, fallbackHref } = Astro.props;
+const label = video ? `Play video: ${video.title}` : undefined;
+---
+
+<div class="tv">
+  <div class="screen" data-video-id={video?.id} data-video-title={video?.title}>
+    {
+      video ? (
+        <div class="video">
+          <a class="video-link" href={watchUrl(video.id)} aria-label={label}>
+            <img class="thumb" src={thumbPath(video.id)} alt="" width="320" height="180" decoding="async" />
+            <span class="play"><Sprite sprite={sprites.play} /></span>
+          </a>
+        </div>
+      ) : (
+        <div class="fallback">
+          <a class="fallback-link" href={fallbackHref} rel="noopener">Watch on YouTube</a>
+        </div>
+      )
+    }
+    <div class="crt" aria-hidden="true">
+      <span class="scan"></span>
+      <span class="glare"></span>
+    </div>
+  </div>
+  <div class="controls" aria-hidden="true">
+    <span class="bar"></span>
+    <span class="led"></span>
+    <span class="knob knob-wood"></span>
+    <span class="knob knob-jade"></span>
+  </div>
+</div>
+
+<!-- Play on click: swaps the thumbnail for the player. Without JavaScript the link opens the video on YouTube.
+     One delegated handler serves every player on the page, including ones added later by the endless scroll. -->
+<script is:inline>
+  if (!window.__tvPlay) {
+    window.__tvPlay = 1;
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('.video-link');
+      var box = link && link.closest('.screen');
+      var id = box && box.getAttribute('data-video-id');
+      if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.className = 'embed';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+      f.title = box.getAttribute('data-video-title') || 'YouTube video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      link.parentNode.replaceChild(f, link);
+      f.focus();
+    });
+  }
+</script>
+
+<style>
+  .tv {
+    padding: var(--s4) var(--s4) var(--s3);
+    background: var(--sand);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--sand-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--sand-lo),
+      var(--shadow-1);
+  }
+
+  .screen {
+    position: relative;
+    height: calc(var(--px) * 45);
+    overflow: hidden;
+    background: var(--slate-900);
+    border: var(--s1) solid var(--ink);
+  }
+
+  .video-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .video-link {
+    position: relative;
+    --focus: var(--cream);
+  }
+
+  .video-link:focus-visible {
+    outline-offset: calc(var(--s1) * -1);
+  }
+
+  .thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--slate-900);
+  }
+
+  .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: calc(var(--s6) * -1) 0 0 calc(var(--s6) * -1);
+    filter: drop-shadow(var(--s1) var(--s1) 0 var(--slate-900));
+  }
+
+  .video-link:focus-visible .play {
+    margin-top: calc(var(--s6) * -1 - var(--s1));
+  }
+
+  .embed {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .fallback {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fallback-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: calc(var(--px) * 12);
+    padding: 0 var(--s5);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h4);
+    color: var(--text-dark);
+    background: var(--cream);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--cream-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--cream-lo),
+      var(--s1) var(--s1) 0 var(--slate-700);
+    --focus: var(--cream);
+  }
+
+  /* Scanlines, a slow rolling band and a glint, like an old CRT. */
+  .crt {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent 0 var(--s1), var(--scanline) var(--s1) var(--s2));
+  }
+
+  .scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--s1);
+    background: var(--scan-roll);
+  }
+
+  .glare {
+    position: absolute;
+    left: var(--s2);
+    top: var(--s2);
+    width: var(--s4);
+    height: var(--s1);
+    background: var(--glare);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin-top: var(--s3);
+  }
+
+  .bar {
+    flex: 1;
+    height: var(--s4);
+    background: repeating-linear-gradient(0deg, var(--sand-lo) 0 var(--s1), var(--sand) var(--s1) var(--s2));
+  }
+
+  .led {
+    width: var(--s2);
+    height: var(--s2);
+    background: var(--red);
+    box-shadow: 0 0 0 var(--s1) var(--led-glow);
+  }
+
+  .knob {
+    width: var(--s4);
+    height: var(--s4);
+    border: var(--s1) solid var(--ink);
+  }
+
+  .knob-wood {
+    background: var(--wood-lo);
+  }
+
+  .knob-jade {
+    background: var(--jade);
+  }
+</style>

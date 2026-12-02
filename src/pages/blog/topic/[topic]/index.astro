@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import FeedPage from '../../../../components/FeedPage.astro';
+import { getTopicPosts, getTopics } from '../../../../lib/blog/collection';
+
+// One page per topic that has posts; any other /blog/topic/<name> is a 404.
+export const getStaticPaths = (async () =>
+  Promise.all(
+    (await getTopics()).map(async ({ slug, label }) => ({
+      params: { topic: slug },
+      props: { topic: slug, topicLabel: label, posts: await getTopicPosts(slug) },
+    })),
+  )) satisfies GetStaticPaths;
+
+const { topic, topicLabel, posts } = Astro.props;
+---
+
+<FeedPage posts={posts} page={1} topic={topic} topicLabel={topicLabel} />

@@ -6,3 +6,7 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
+dist-fixtures/
+dist-empty/
+dist-test/
+localhost_*.report.html

@@ -1,37 +1,18 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
-import { readPixelArt, toSvg } from '../scripts/avatar-lib';
+import { readPixelArt } from '../scripts/avatar-lib';
 import { root } from './helpers';
 
-const SOURCE = `${root}media/channel profile image.png`;
-
-async function rgba(input: string | Buffer) {
-  const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return { data, ...info };
-}
+// The committed avatar is the pixel drawing blown up 25× (800×800); everything else derives from it.
+const SOURCE = `${root}src/assets/avatar-32.png`;
 
 describe('avatar', () => {
-  test('the native 32×32 avatar scales back ×25 to a pixel-identical copy of the source', async () => {
-    const native = await sharp(`${root}src/assets/avatar-32.png`).metadata();
-    expect([native.width, native.height]).toEqual([32, 32]);
-
-    const upscaled = await sharp(`${root}src/assets/avatar-32.png`)
-      .resize(800, 800, { kernel: 'nearest' })
-      .ensureAlpha()
-      .raw()
-      .toBuffer();
-    const source = await rgba(SOURCE);
-
-    expect(upscaled.length).toBe(source.data.length);
-    expect(Buffer.compare(upscaled, source.data)).toBe(0);
-  });
-
-  test('the generated files are in sync with the script (regenerating changes nothing)', async () => {
-    const art = await readPixelArt(SOURCE, 25);
-    expect([art.width, art.height]).toEqual([32, 32]);
-    const committed = readFileSync(`${root}public/favicon.svg`, 'utf8');
-    expect(committed).toBe(toSvg(art));
+  // The avatar was replaced by hand with a finished 800×800 drawing and media/ was removed, so the
+  // favicons are no longer generated from it (npm run avatar needs its old source image).
+  test('the avatar is a square image, drawn 25× the 32px grid it is shown from', async () => {
+    const meta = await sharp(SOURCE).metadata();
+    expect([meta.width, meta.height]).toEqual([800, 800]);
   });
 
   test('favicon SVG is small and crisp', () => {

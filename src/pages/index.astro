@@ -8,16 +8,22 @@ import LatestVideoTV from '../components/LatestVideoTV.astro';
 import ContactCard from '../components/ContactCard.astro';
 import NightWindow from '../components/NightWindow.astro';
 import Motes from '../components/Motes.astro';
+import LatestPost from '../components/LatestPost.astro';
+import mono from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
+import { getPosts } from '../lib/blog/collection';
 import { getLatestVideo } from '../lib/latest-video';
+import { profilePageJsonLd, webSiteJsonLd } from '../lib/json-ld';
 import { shelfOne, shelfTwo } from '../data/socials';
 
 const video = getLatestVideo();
+const latest = (await getPosts())[0]?.entry.data;
 ---
 
-<Layout>
+<Layout jsonLd={[profilePageJsonLd(), webSiteJsonLd()]}>
+  {latest && <link slot="head" rel="preload" href={mono} as="font" type="font/woff2" crossorigin />}
   <Room>
     <Header />
-    <main class="content">
+    <main class:list={['content', { 'with-post': latest }]}>
       <div class="shelves">
         <Shelf label="Watch, follow and support" socials={shelfOne} />
         <Shelf label="Live streams and community" socials={shelfTwo}>
@@ -25,8 +31,9 @@ const video = getLatestVideo();
         </Shelf>
       </div>
       <div class="tv-cell"><LatestVideoTV video={video} /></div>
-      <div class="contact-cell"><ContactCard /></div>
       <div class="window-cell"><NightWindow /></div>
+      {latest && <div class="post-cell"><LatestPost title={latest.title} description={latest.description} date={latest.date} /></div>}
+      <div class="contact-cell"><ContactCard /></div>
     </main>
     <Motes />
   </Room>
@@ -57,6 +64,23 @@ const video = getLatestVideo();
     grid-area: tv;
   }
 
+  /* With a latest post card the right-hand column (TV, window, card) moves up 12 art pixels so the card clears the floor. */
+  .with-post {
+    grid-template-areas:
+      'shelves tv'
+      'contact window'
+      'contact post';
+  }
+
+  .with-post .tv-cell {
+    margin-top: calc(var(--px) * -12);
+  }
+
+  .post-cell {
+    grid-area: post;
+    padding-left: var(--s4);
+  }
+
   .contact-cell {
     grid-area: contact;
     padding: 0 var(--s4);
@@ -84,6 +108,28 @@ const video = getLatestVideo();
       justify-self: center;
       padding-left: 0;
     }
+
+    .with-post {
+      grid-template-areas:
+        'shelves shelves'
+        'tv window'
+        'tv post'
+        'contact contact';
+      row-gap: var(--s6);
+    }
+
+    .with-post .tv-cell {
+      margin-top: 0;
+    }
+
+    .with-post .window-cell {
+      align-self: end;
+    }
+
+    .post-cell {
+      align-self: start;
+      padding-left: 0;
+    }
   }
 
   /* Phone: a single column, no window. */
@@ -103,6 +149,14 @@ const video = getLatestVideo();
 
     .window-cell {
       display: none;
+    }
+
+    .with-post {
+      grid-template-areas:
+        'shelves'
+        'tv'
+        'post'
+        'contact';
     }
 
     .contact-cell {

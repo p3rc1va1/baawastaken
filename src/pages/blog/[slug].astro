@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BlogPage from '../../components/BlogPage.astro';
+import FeedMore from '../../components/FeedMore.astro';
+import PostArticle from '../../components/PostArticle.astro';
+import { site } from '../../data/site';
+import { getPosts } from '../../lib/blog/collection';
+import { olderUnder } from '../../lib/blog/posts';
+import { blogPostingJsonLd } from '../../lib/json-ld';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({ params: { slug: post.slug }, props: { posts, index } }));
+}) satisfies GetStaticPaths;
+
+const { posts, index } = Astro.props;
+const post = posts[index]!;
+const { title, description, date, updated } = post.entry.data;
+const { older, next } = olderUnder(posts, index);
+---
+
+<BlogPage
+  title={`${title} | ${site.name}`}
+  description={description}
+  canonicalPath={`/blog/${post.slug}`}
+  ogType="article"
+  jsonLd={[blogPostingJsonLd({ slug: post.slug, title, description, date, updated })]}
+>
+  <PostArticle post={post.entry} single />
+  {
+    older.length > 0 && (
+      <>
+        <p class="marker dim">Keep scrolling for older posts</p>
+        {older.map((p) => <PostArticle post={p.entry} />)}
+        <FeedMore next={next} />
+      </>
+    )
+  }
+</BlogPage>
+
+<style>
+  .marker {
+    margin-bottom: var(--s6);
+    font-size: var(--fs-fine);
+  }
+</style>

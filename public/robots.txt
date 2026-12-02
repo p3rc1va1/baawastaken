@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://baawastaken.com/sitemap-index.xml

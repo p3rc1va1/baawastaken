@@ -2,6 +2,14 @@
 import avatar from '../assets/avatar-32.png';
 import { site } from '../data/site';
 import Clock from './Clock.astro';
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  /** The about paragraph. Defaults to the one in site.ts. */
+  about?: string;
+}
+
+const { about = site.about } = Astro.props;
 ---
 
 <header class="brand">
@@ -17,6 +25,10 @@ import Clock from './Clock.astro';
   <div class="intro">
     <h1 class="wordmark">{site.name}</h1>
     <p class="tagline">{site.tagline}</p>
+    {about && <p class="about">{about}</p>}
+  </div>
+  <div class="nav-slot">
+    <SiteNav />
   </div>
   <div class="clock-slot">
     <Clock />
@@ -28,6 +40,13 @@ import Clock from './Clock.astro';
     display: flex;
     align-items: center;
     gap: var(--s10);
+  }
+
+  /* The menu hangs at the top right of the stage, so the avatar and wordmark keep their place. */
+  .nav-slot {
+    position: absolute;
+    top: calc(var(--px) * 18);
+    right: var(--s7);
   }
 
   .avatar-frame {
@@ -72,10 +91,17 @@ import Clock from './Clock.astro';
     color: var(--cream);
   }
 
+  .about {
+    max-width: 36em;
+    font-size: var(--fs-body);
+    line-height: 1.25;
+    color: var(--mist);
+  }
+
   /* The clock hangs on the wall at the top right of the stage. */
   .clock-slot {
     position: absolute;
-    top: var(--s30);
+    top: calc(var(--px) * 36);
     right: var(--s7);
   }
 
@@ -101,6 +127,15 @@ import Clock from './Clock.astro';
       align-items: center;
     }
 
+    /* Phone: the menu stacks under the wordmark and tagline. */
+    .nav-slot {
+      position: static;
+    }
+
+    .nav-slot :global(ul) {
+      justify-content: center;
+    }
+
     .wordmark {
       font-size: var(--fs-wordmark-small);
       text-shadow: var(--s1) var(--s1) 0 var(--slate-800);
@@ -109,6 +144,11 @@ import Clock from './Clock.astro';
     .tagline {
       max-width: 28ch;
       font-size: var(--fs-body);
+    }
+
+    .about {
+      max-width: 32ch;
+      font-size: var(--fs-small);
     }
   }
 

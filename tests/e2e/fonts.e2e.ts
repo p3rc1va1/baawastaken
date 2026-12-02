@@ -12,6 +12,14 @@ test('fonts load from our own origin and nothing third-party is requested', asyn
   const loaded = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family}:${f.weight}`),
   );
-  // one typeface for the whole page, in a single weight
-  expect([...new Set(loaded)]).toEqual(['Jersey 20:400']);
+  // the pixel face in a single weight, plus the reading face only when the latest post card is shown
+  const card = (await page.locator('.latest-post').count()) > 0;
+  // (the medium weight only loads when the card's description has bold text)
+  const families = [...new Set(loaded)].sort();
+  if (card) {
+    expect(families).toContain('DM Mono:400');
+    expect(families.filter((f) => !f.startsWith('DM Mono:'))).toEqual(['Jersey 20:400']);
+  } else {
+    expect(families).toEqual(['Jersey 20:400']);
+  }
 });

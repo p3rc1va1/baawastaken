@@ -19,7 +19,7 @@ test('header shows the avatar, the wordmark as the only h1, and the tagline', as
 
   const avatar = page.locator('img.avatar');
   await expect(avatar).toHaveAttribute('alt', /pixel-art avatar/i);
-  expect(await avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(32);
+  expect(await avatar.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(800); // the drawing at 25×, shown at 128px
   const b = await box(avatar);
   expect([b.width, b.height]).toEqual([128 + 8, 128 + 8]); // 4× art size plus its 4px outline
   expect(await avatar.evaluate((el) => getComputedStyle(el).imageRendering)).toMatch(/pixelated|crisp-edges/);
@@ -49,3 +49,21 @@ test('the pendulum swings between two frames', async ({ page }) => {
   const names = await frames.evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
   expect(names).toEqual(['frameA', 'frameB']);
 });
+
+for (const width of [375, 768, 1280, 1920]) {
+  test(`the about text is visible under the tagline and the header has no overlaps at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const about = page.locator('.about');
+    await expect(about).toBeVisible();
+    expect((await about.textContent())!.trim().length).toBeGreaterThan(40);
+    const [tag, ab] = [await box(page.locator('.tagline')), await box(about)];
+    expect(ab.y).toBeGreaterThanOrEqual(tag.y + tag.height - 1);
+    const parts = ['img.avatar', '.wordmark', '.tagline', '.about', 'nav[aria-label="Site"]'];
+    const boxes = [] as Awaited<ReturnType<typeof box>>[];
+    for (const sel of parts) boxes.push(await box(page.locator(sel).first()));
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) expect(overlaps(boxes[i]!, boxes[j]!), `${parts[i]} vs ${parts[j]}`).toBe(false);
+    const { s, c } = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
+    expect(s).toBeLessThanOrEqual(c);
+  });
+}

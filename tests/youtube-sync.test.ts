@@ -140,3 +140,73 @@ describe('youtube-sync', () => {
     await expect(sync({ root, fetchFn: fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1) } }) })).rejects.toThrow(/not valid JSON/);
   });
 });
+
+describe('post videos', () => {
+  const P = 'ppppppppppp';
+  const post = (name: string, fm: string) => {
+    mkdirSync(join(root, 'src/content/blog'), { recursive: true });
+    writeFileSync(join(root, 'src/content/blog', name), `---\n${fm}\n---\n\nBody\n`);
+  };
+  const withOembed = (base: ReturnType<typeof fakeFetch>, titles: Record<string, string | number>) =>
+    vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes('/oembed')) {
+        const id = /v%3D([^&]+)/.exec(u)?.[1] ?? '';
+        const t = titles[id];
+        return t === undefined || typeof t === 'number' ? new Response('x', { status: t ?? 404 }) : Response.json({ title: t });
+      }
+      return base(url);
+    }) as unknown as typeof fetch;
+
+  test('a new post video is captured: title from oEmbed, thumbnail stored', async () => {
+    post('hello.md', `title: Hi\ndate: 2026-02-03\ndescription: d\ntopic: tech\nvideo: ${P}`);
+    const fetchFn = withOembed(fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1), [P]: jpeg(2) } }), { [P]: 'Post video' });
+    const summary = await sync({ root, fetchFn });
+    expect(summary).toContain(`captured ${P} for hello.md`);
+    const snap = readSnap();
+    expect(snap.latest).toBe(A);
+    expect(snap.videos[P]).toEqual({ title: 'Post video', published: '2026-02-03T00:00:00.000Z', thumbSha256: sha(jpeg(2)) });
+    expect(new Uint8Array(readFileSync(thumb(P)))).toEqual(jpeg(2));
+  });
+
+  test('an unavailable video warns naming the post, and other changes still apply', async () => {
+    post('broken.md', `title: Hi\ndate: 2026-02-03\ndescription: d\ntopic: tech\nvideo: ${P}`);
+    const warn = vi.fn();
+    const fetchFn = withOembed(fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1) } }), { [P]: 404 });
+    await sync({ root, fetchFn, warn });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain('broken.md');
+    expect(readSnap().latest).toBe(A);
+    expect(readSnap().videos[P]).toBeUndefined();
+    expect(existsSync(thumb(A))).toBe(true);
+  });
+
+  test('drafts and malformed IDs are ignored', async () => {
+    post('draft.md', `title: D\ndate: 2026-02-03\ndescription: d\ntopic: tech\ndraft: true\nvideo: ${P}`);
+    post('bad.md', 'title: B\ndate: 2026-02-03\ndescription: d\ntopic: tech\nvideo: nope');
+    const fetchFn = withOembed(fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1), [P]: jpeg(2) } }), { [P]: 'x' });
+    await sync({ root, fetchFn });
+    expect(Object.keys(readSnap().videos)).toEqual([A]);
+  });
+
+  test('a video no longer named by any post is removed, with its thumbnail', async () => {
+    post('hello.md', `title: Hi\ndate: 2026-02-03\ndescription: d\ntopic: tech\nvideo: ${P}`);
+    const fetchFn = withOembed(fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1), [P]: jpeg(2) } }), { [P]: 'Post video' });
+    await sync({ root, fetchFn });
+    rmSync(join(root, 'src/content/blog/hello.md'));
+    const summary = await sync({ root, fetchFn });
+    expect(summary).toContain(`removed ${P}.jpg`);
+    expect(readSnap().videos[P]).toBeUndefined();
+    expect(existsSync(thumb(P))).toBe(false);
+  });
+
+  test('an unchanged state writes nothing', async () => {
+    post('hello.md', `title: Hi\ndate: 2026-02-03\ndescription: d\ntopic: tech\nvideo: ${P}`);
+    const fetchFn = withOembed(fakeFetch({ feed: xmlA, thumbs: { [A]: jpeg(1), [P]: jpeg(2) } }), { [P]: 'Post video' });
+    await sync({ root, fetchFn });
+    const before = tree();
+    await new Promise((r) => setTimeout(r, 15));
+    expect(await sync({ root, fetchFn })).toBe('no change');
+    expect(tree()).toEqual(before);
+  });
+});

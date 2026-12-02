@@ -71,6 +71,12 @@
   --mist-lo: #9fb3a8;
   --text-on-floor: #eadbc8;
 
+  /* Terminal reading (blog): solid highlight block, screen text and rules */
+  --highlight: #f9d77e;
+  --term-text: #eadbc8;
+  --term-dim: #9fb3a8;
+  --term-rule: #34423d;
+
   /* Accents */
   --red: #e0464f;
   --red-hi: #f7a3a3;
@@ -90,6 +96,8 @@
   --font-address: var(--font);
   --font-display: var(--font);
   --font-body: var(--font);
+  /* Reading face for blog text: soft monospace, self-hosted DM Mono */
+  --font-reading: 'DM Mono', ui-monospace, 'Courier New', monospace;
 
   /* Type scale. The wordmark steps down so "BaaWasTaken" always fits on one line. */
   --fs-wordmark: 112px;
@@ -106,6 +114,7 @@
   --fs-fine: 18px;
   --fs-tiny: 16px;
   --fs-micro: 14px;
+  --fs-reading: 17px;
   --fs-address: 24px;
   --fs-address-small: 20px;
   --fs-address-xs: 18px;

@@ -1,0 +1,75 @@
+---
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
+import '../styles/reading.css';
+import mono from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
+import { getTopics } from '../lib/blog/collection';
+import Layout from './Layout.astro';
+import Room from './Room.astro';
+import SiteNav from './SiteNav.astro';
+import TerminalWindow from './TerminalWindow.astro';
+import TopicTabs from './TopicTabs.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  /** The tab to mark as current. Leave out on pages without tabs (a single post). */
+  tab?: string;
+  /** Path of the next (older) numbered page, for `<link rel="next">`. */
+  next?: string | null;
+  jsonLd?: readonly object[];
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, canonicalPath, tab, next = null, jsonLd = [], ogType = 'website' } = Astro.props;
+const topics = tab ? await getTopics() : [];
+---
+
+<Layout title={title} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd} ogType={ogType}>
+  <Fragment slot="head">
+    <link rel="preload" href={mono} as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/rss+xml" title="BaaWasTaken blog" href="/blog/rss.xml" />
+    {next && <link rel="next" href={next} />}
+  </Fragment>
+  <Room>
+    <div class="blog">
+      <div class="menu"><SiteNav /></div>
+      <main>
+        <TerminalWindow>
+          {tab && <TopicTabs slot="tabs" topics={topics} current={tab} />}
+          <slot />
+        </TerminalWindow>
+      </main>
+    </div>
+  </Room>
+</Layout>
+
+<style>
+  .blog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s24);
+    max-width: calc(var(--px) * 200);
+    margin-inline: auto;
+  }
+
+  /* The cat, plant and mug need headroom above the casing; the gap above also keeps them clear of the menu. */
+  main {
+    min-width: 0;
+  }
+
+  .menu {
+    align-self: flex-end;
+  }
+
+  @media (max-width: 767.98px) {
+    .blog {
+      gap: var(--s20);
+    }
+
+    .menu {
+      align-self: center;
+    }
+  }
+</style>

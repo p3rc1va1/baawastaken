@@ -1,0 +1,48 @@
+---
+interface Props {
+  /** What follows the prompt, for example `cat my-post.md`. */
+  command: string;
+  /** Show a blinking cursor after the command. */
+  cursor?: boolean;
+  /** Just `$ command`, for narrow places. */
+  short?: boolean;
+}
+
+const { command, cursor = false, short = false } = Astro.props;
+---
+
+<!-- Flavour only: screen readers skip it. -->
+<p class="prompt" aria-hidden="true">
+  {!short && <><span class="who">baa@cozy-corner</span><span class="sep">:</span><span class="dir">~/blog</span></>}<span class="sep">$</span>{' '}<span class="cmd">{command}</span>{cursor && <span class="caret"> </span>}
+</p>
+
+<style>
+  .prompt {
+    margin: 0;
+    font-family: var(--font-reading);
+    font-size: var(--fs-fine);
+    line-height: 1.5;
+    color: var(--term-dim);
+    overflow-wrap: anywhere;
+  }
+
+  .who {
+    color: var(--jade-hi);
+  }
+
+  .dir {
+    color: var(--peach);
+  }
+
+  .cmd {
+    color: var(--term-text);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    vertical-align: text-bottom;
+    background: var(--term-text);
+  }
+</style>

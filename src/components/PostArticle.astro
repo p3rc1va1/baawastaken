@@ -1,0 +1,106 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import avatar from '../assets/avatar-32.png';
+import { site } from '../data/site';
+import { topicLabel } from '../lib/blog/schema';
+import { videoForPost } from '../lib/post-video';
+import { formatPublished, watchUrl } from '../lib/youtube/feed.ts';
+import PromptLine from './PromptLine.astro';
+import TvPlayer from './TvPlayer.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  /** The post's own page: its title is the page's h1 and is not a link. In a feed the title is an h2 linking to the post. */
+  single?: boolean;
+}
+
+const { post, single = false } = Astro.props;
+const { Content } = await render(post);
+const { title, date, topic, video } = post.data;
+const href = `/blog/${post.id}`;
+const captured = videoForPost(video);
+const Heading = single ? 'h1' : 'h2';
+---
+
+<article class="post" data-post={post.id}>
+  <PromptLine command={`cat ${post.id}.md`} />
+  {single && <Heading class="title">{title}</Heading>}
+  <p class="byline">
+    <img class="pixel avatar" src={avatar.src} width="32" height="32" alt="" />
+    <span class="author">{site.name}</span>
+    <span class="dim" aria-hidden="true">·</span>
+    <time class="dim" datetime={date.toISOString()}>{formatPublished(date.toISOString())}</time>
+    <span class="dim" aria-hidden="true">·</span>
+    <span class="dim">{topicLabel(topic)}</span>
+  </p>
+  {!single && <Heading class="title"><a href={href}>{title}</a></Heading>}
+  <div class="prose"><Content /></div>
+  {
+    video && (
+      <div class="video">
+        <TvPlayer video={captured} fallbackHref={watchUrl(video)} />
+      </div>
+    )
+  }
+  {single && <p class="back"><a class="link" href="/blog">All posts</a></p>}
+</article>
+
+<style>
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding-bottom: var(--s8);
+    margin-bottom: var(--s8);
+    border-bottom: var(--s1) dashed var(--term-rule);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h2);
+    line-height: 1.1;
+    color: var(--white);
+    overflow-wrap: anywhere;
+  }
+
+  .title::before {
+    content: '# ';
+    color: var(--jade-hi);
+  }
+
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--s1);
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+    font-size: var(--fs-fine);
+    line-height: 1.5;
+  }
+
+  .avatar {
+    width: var(--s8);
+    height: var(--s8);
+    border: var(--s1) solid var(--ink);
+    box-sizing: content-box;
+  }
+
+  .author {
+    font-weight: 500;
+  }
+
+  .video {
+    width: calc(var(--px) * 86);
+    max-width: 100%;
+    margin-top: var(--s2);
+  }
+
+  .back {
+    font-size: var(--fs-small);
+  }
+</style>

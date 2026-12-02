@@ -1,0 +1,69 @@
+---
+import { pagePath, type TopicInfo } from '../lib/blog/posts';
+
+interface Props {
+  /** The topics that have posts. */
+  topics: TopicInfo[];
+  /** `all`, or the slug of the current topic. */
+  current: string;
+}
+
+const { topics, current } = Astro.props;
+const tabs = [
+  { key: 'all', label: 'All', href: pagePath(1) },
+  ...topics.map((t) => ({ key: t.slug, label: t.label, href: pagePath(1, t.slug) })),
+];
+---
+
+<nav aria-label="Topics">
+  <ul>
+    {
+      tabs.map((tab) => (
+        <li>
+          <a href={tab.href} aria-current={tab.key === current ? 'page' : undefined}>{tab.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s4);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h4);
+    line-height: 1;
+    color: var(--text-dark);
+    background: var(--peach);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--peach-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--peach-lo);
+    --focus: var(--text-dark);
+  }
+
+  a:hover {
+    background: var(--peach-hi);
+  }
+
+  a[aria-current='page'] {
+    color: var(--text-on-jade);
+    background: var(--jade);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--jade-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--jade-lo);
+  }
+</style>

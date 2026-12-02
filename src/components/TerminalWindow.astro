@@ -1,0 +1,162 @@
+---
+import { sprites } from '../sprites';
+import Sprite from './Sprite.astro';
+
+interface Props {
+  /** Show the cat, plant and mug on top of the casing. */
+  things?: boolean;
+  /** Smaller casing and no controls strip (the homepage card). */
+  compact?: boolean;
+}
+
+const { things = true, compact = false } = Astro.props;
+---
+
+<div class:list={['term', { compact }]}>
+  <div class="casing">
+    {
+      things && (
+        <div class="things" aria-hidden="true">
+          <span class="thing plant"><Sprite sprite={sprites.plant} animate duration="3.2s" /></span>
+          <span class="thing cat"><Sprite sprite={sprites.cat} animate duration="3.4s" /></span>
+          <span class="thing mug">
+            <Sprite class="steam" sprite={sprites.steam} />
+            <Sprite sprite={sprites.mug} />
+          </span>
+        </div>
+      )
+    }
+    <div class="tabs"><slot name="tabs" /></div>
+    <div class="screen reading">
+      <div class="crt" aria-hidden="true"></div>
+      <div class="content"><slot /></div>
+    </div>
+    <div class="controls" aria-hidden="true">
+      <span class="grille"></span>
+      <span class="led"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .term {
+    position: relative;
+    width: 100%;
+  }
+
+  .casing {
+    position: relative;
+    padding: var(--s4) var(--s4) var(--s3);
+    background: var(--sand);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--sand-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--sand-lo),
+      var(--shadow-1);
+  }
+
+  /* Things sit on the casing's top edge: their common bottom is the casing's border-box top. */
+  .things {
+    position: absolute;
+    left: var(--s6);
+    right: var(--s6);
+    bottom: calc(100% + var(--s1));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s2);
+    pointer-events: none;
+  }
+
+  .thing {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+
+  .mug {
+    width: calc(var(--px) * 11);
+    height: calc(var(--px) * 10);
+  }
+
+  .mug :global(.steam) {
+    position: absolute;
+    left: var(--s2);
+    top: calc(var(--s6) * -1);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-bottom: var(--s3);
+  }
+
+  .tabs:empty {
+    display: none;
+  }
+
+  .screen {
+    position: relative;
+    overflow: hidden;
+    background: var(--slate-900);
+    color: var(--term-text);
+    border: var(--s1) solid var(--ink);
+  }
+
+  .crt {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent 0 var(--s1), var(--scanline) var(--s1) var(--s2));
+  }
+
+  .content {
+    position: relative;
+    padding: var(--s6) var(--s6) var(--s8);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin-top: var(--s3);
+  }
+
+  .grille {
+    flex: 1;
+    height: var(--s4);
+    background: repeating-linear-gradient(0deg, var(--sand-lo) 0 var(--s1), var(--sand) var(--s1) var(--s2));
+  }
+
+  .led {
+    width: var(--s2);
+    height: var(--s2);
+    background: var(--red);
+    box-shadow: 0 0 0 var(--s1) var(--led-glow);
+  }
+
+  .compact .controls {
+    display: none;
+  }
+
+  .compact .casing {
+    padding-bottom: var(--s4);
+  }
+
+  .compact .content {
+    padding: var(--s4);
+  }
+
+  @media (max-width: 767.98px) {
+    .content {
+      padding: var(--s4) var(--s4) var(--s6);
+    }
+
+    .things {
+      left: var(--s2);
+      right: var(--s2);
+    }
+  }
+</style>

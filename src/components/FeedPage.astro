@@ -1,0 +1,79 @@
+---
+import { PAGE_SIZE, nextPagePath, pagePath, pageSlice } from '../lib/blog/posts';
+import type { Post } from '../lib/blog/collection';
+import type { Topic } from '../lib/blog/schema';
+import { site } from '../data/site';
+import BlogPage from './BlogPage.astro';
+import FeedMore from './FeedMore.astro';
+import PostArticle from './PostArticle.astro';
+import PromptLine from './PromptLine.astro';
+
+interface Props {
+  posts: Post[];
+  page: number;
+  topic?: Topic;
+  /** The topic's display name, when this is a topic page. */
+  topicLabel?: string;
+}
+
+const { posts, page, topic, topicLabel } = Astro.props;
+const shown = pageSlice(posts, page, PAGE_SIZE);
+const next = nextPagePath(page, posts.length, topic);
+const heading = topic ? `Blog: ${topicLabel}` : 'Blog';
+const intro = topic
+  ? `Posts about ${topicLabel!.toLowerCase()}, newest first.`
+  : 'Notes on games, tech and this cozy corner, newest first.';
+const suffix = page > 1 ? ` (page ${page})` : '';
+const title = `${heading}${suffix} | ${site.name}`;
+const path = pagePath(page, topic);
+---
+
+<BlogPage title={title} description={intro} canonicalPath={path} tab={topic ?? 'all'} next={next}>
+  <header class="head">
+    <PromptLine command={topic ? `ls ${topic}/` : 'ls'} />
+    <h1>{heading}</h1>
+    <p class="dim">{intro}</p>
+  </header>
+
+  {
+    posts.length === 0 ? (
+      <div class="empty">
+        <p>Posts are coming soon.</p>
+        <p>
+          <a class="link" href="/">Back to the cozy corner</a>
+        </p>
+      </div>
+    ) : (
+      <>
+        {shown.map((p) => <PostArticle post={p.entry} />)}
+        <FeedMore next={next} />
+      </>
+    )
+  }
+</BlogPage>
+
+<style>
+  .head {
+    margin-bottom: var(--s8);
+  }
+
+  h1 {
+    margin-top: var(--s2);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h2);
+    line-height: 1.1;
+    color: var(--white);
+  }
+
+  h1::before {
+    content: '# ';
+    color: var(--jade-hi);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+  }
+</style>

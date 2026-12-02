@@ -53,6 +53,17 @@
   }
 }
 
+@keyframes caret {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes frameA {
   0%,
   49.9% {
@@ -196,6 +207,10 @@
 
 .mote {
   animation: mote 7s steps(14) infinite;
+}
+
+.caret {
+  animation: caret 1.1s steps(1) infinite;
 }
 
 /* Hover feedback on link tiles (a response to the visitor's own action). */

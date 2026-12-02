@@ -33,8 +33,9 @@ test('the screen reader outline is only the real content', async ({ page }) => {
     return out;
   });
   expect(outline.filter((o) => /^h[12]:/.test(o))).toEqual(['h1:BaaWasTaken', 'h2:Newest on the channel', 'h2:Say hi']);
-  // 7 platforms, the video, and the two email addresses
-  expect(outline.filter((o) => o.startsWith('a:'))).toHaveLength(10);
+  // the two menu entries, 7 platforms, the video, the two email addresses, and the latest post card when a post exists
+  const cards = await page.locator('.latest-post').count();
+  expect(outline.filter((o) => o.startsWith('a:'))).toHaveLength(12 + cards);
   expect(outline.filter((o) => o.startsWith('button:'))).toHaveLength(2); // a Copy button per address
 });
 

@@ -1,0 +1,153 @@
+---
+interface Props {
+  /** Path of the next numbered page, or null when nothing older remains. */
+  next: string | null;
+  /** Show "That's every post" when nothing older remains. */
+  end?: boolean;
+}
+
+const { next, end = true } = Astro.props;
+---
+
+{
+  next ? (
+    <div class="more" data-more>
+      <div class="sentinel" data-sentinel />
+      <a class="older" rel="next" href={next} data-older>Older posts</a>
+      <p class="loading" data-loading hidden aria-hidden="true">
+        <span class="dim">$ load --older</span> <span class="caret"> </span> Loading older posts
+      </p>
+      <p class="end" data-end hidden>That's every post</p>
+      <p class="sr-only" role="status" aria-live="polite" data-status />
+    </div>
+  ) : (
+    end && <p class="end">That's every post</p>
+  )
+}
+
+<script>
+  const more = document.querySelector<HTMLElement>('[data-more]');
+  if (more && 'IntersectionObserver' in window && 'fetch' in window) {
+    const sentinel = more.querySelector<HTMLElement>('[data-sentinel]')!;
+    const older = more.querySelector<HTMLAnchorElement>('[data-older]')!;
+    const loading = more.querySelector<HTMLElement>('[data-loading]')!;
+    const end = more.querySelector<HTMLElement>('[data-end]')!;
+    const status = more.querySelector<HTMLElement>('[data-status]')!;
+    let url = older.getAttribute('href')!;
+    let busy = false;
+
+    more.setAttribute('data-js', ''); // hides the plain link while scrolling works
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) void load();
+      },
+      { rootMargin: '600px 0px' },
+    );
+
+    const seen = () => new Set([...document.querySelectorAll('article[data-post]')].map((a) => a.getAttribute('data-post')));
+
+    async function load() {
+      if (busy) return;
+      busy = true;
+      loading.hidden = false;
+      status.textContent = 'Loading older posts';
+      try {
+        const res = await fetch(url, { headers: { Accept: 'text/html' } });
+        if (!res.ok) throw new Error(String(res.status));
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const articles = [...doc.querySelectorAll('article[data-post]')];
+        if (articles.length === 0) throw new Error('no posts');
+
+        // Bring along any styles the new posts need that this page does not have yet.
+        for (const el of doc.head.querySelectorAll('link[rel="stylesheet"], style')) {
+          const same = [...document.head.children].some((c) => c.tagName === el.tagName && (el.tagName === 'LINK' ? (c as HTMLLinkElement).getAttribute('href') === el.getAttribute('href') : c.textContent === el.textContent));
+          if (!same) document.head.appendChild(document.importNode(el, true));
+        }
+
+        // The fetched page can overlap what is already shown, and under a single post it can also hold
+        // posts newer than that post. Take only what follows the last post already on screen.
+        const have = seen();
+        let from = 0;
+        articles.forEach((a, i) => {
+          if (have.has(a.getAttribute('data-post'))) from = i + 1;
+        });
+        for (const a of articles.slice(from)) {
+          const copy = document.importNode(a, true);
+          more!.parentNode!.insertBefore(copy, more);
+          // Scripts from a parsed page do not run when moved; recreate them so a post's player works.
+          for (const old of copy.querySelectorAll('script')) {
+            const fresh = document.createElement('script');
+            fresh.textContent = old.textContent;
+            old.replaceWith(fresh);
+          }
+        }
+
+        const next = doc.querySelector('link[rel="next"]')?.getAttribute('href');
+        loading.hidden = true;
+        if (next) {
+          url = next;
+          older.setAttribute('href', next);
+          status.textContent = '';
+          busy = false;
+          observer.unobserve(sentinel); // look again: the sentinel may still be in view
+          observer.observe(sentinel);
+        } else {
+          observer.disconnect();
+          end.hidden = false;
+          status.textContent = "That's every post";
+        }
+      } catch {
+        observer.disconnect();
+        loading.hidden = true;
+        status.textContent = '';
+        more!.setAttribute('data-failed', ''); // shows the plain link again
+      }
+    }
+
+    observer.observe(sentinel);
+  }
+</script>
+
+<style>
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    font-size: var(--fs-fine);
+  }
+
+  .sentinel {
+    height: var(--s1);
+  }
+
+  .end,
+  .loading {
+    color: var(--term-dim);
+  }
+
+  .older {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s5);
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    color: var(--text-on-jade);
+    background: var(--jade);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--jade-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--jade-lo);
+  }
+
+  /* With scripting, the link only appears if loading fails. */
+  .more[data-js]:not([data-failed]) .older {
+    display: none;
+  }
+
+  .end {
+    margin-top: var(--s2);
+  }
+</style>

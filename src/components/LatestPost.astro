@@ -1,0 +1,83 @@
+---
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
+import '../styles/reading.css';
+import { boldPieces } from '../lib/bold';
+import { formatPublished } from '../lib/youtube/feed.ts';
+import PromptLine from './PromptLine.astro';
+import TerminalWindow from './TerminalWindow.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+}
+
+const { title, description, date } = Astro.props;
+---
+
+<a class="latest-post" href="/blog">
+  <TerminalWindow things={false} compact>
+    <PromptLine command="cat latest.md" short />
+    <p class="date dim">
+      <span class="sr-only">Latest post: </span>
+      <time datetime={date.toISOString()}>{formatPublished(date.toISOString())}</time>
+    </p>
+    <p class="title">{title}</p>
+    <p class="desc">{boldPieces(description).map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}</p>
+    <p class="cta"><span class="btn">Read in Blog</span></p>
+  </TerminalWindow>
+</a>
+
+<style>
+  .latest-post {
+    display: block;
+    --focus: var(--cream);
+  }
+
+  .latest-post:hover .btn {
+    transform: translate(calc(var(--s1) * -1), calc(var(--s1) * -1));
+  }
+
+  .date {
+    margin-top: var(--s2);
+    font-size: var(--fs-fine);
+    line-height: 1.5;
+  }
+
+  .title {
+    margin-top: var(--s1);
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    line-height: 1.15;
+    color: var(--white);
+    overflow-wrap: anywhere;
+  }
+
+  .desc {
+    margin-top: var(--s2);
+    font-size: var(--fs-fine);
+    line-height: 1.6;
+    color: var(--term-text);
+  }
+
+  .cta {
+    margin-top: var(--s4);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s4);
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    line-height: 1;
+    color: var(--text-on-jade);
+    background: var(--jade);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--jade-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--jade-lo);
+  }
+</style>

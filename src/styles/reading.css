@@ -1,0 +1,111 @@
+/* Reading typography for terminal screens (blog pages and the homepage post card). */
+.reading {
+  font-family: var(--font-reading);
+  font-size: var(--fs-reading);
+  line-height: 1.75;
+  color: var(--term-text);
+}
+
+.reading .prose {
+  max-width: 68ch;
+}
+
+.reading .prose > * + * {
+  margin-top: var(--s4);
+}
+
+.reading .prose h2,
+.reading .prose h3,
+.reading .prose h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--white);
+  margin-top: var(--s8);
+}
+
+.reading .prose h2 {
+  font-size: var(--fs-h3);
+}
+
+.reading .prose h3 {
+  font-size: var(--fs-h4);
+}
+
+.reading .prose h2::before,
+.reading .prose h3::before,
+.reading .prose h4::before {
+  content: '# ';
+  color: var(--jade-hi);
+}
+
+.reading .prose a,
+.reading .link {
+  color: var(--jade-hi);
+  text-decoration: underline;
+  text-decoration-thickness: var(--s1);
+  text-underline-offset: var(--s1);
+}
+
+/* Bold text is a solid highlight block, like selected text in a terminal. */
+.reading strong,
+.reading b {
+  font-weight: 500;
+  color: var(--text-dark);
+  background: var(--highlight);
+  box-shadow: 0 0 0 calc(var(--px) / 2) var(--highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.reading .prose em {
+  font-style: italic;
+}
+
+.reading .prose ul,
+.reading .prose ol {
+  padding-left: var(--s6);
+}
+
+.reading .prose li + li {
+  margin-top: var(--s1);
+}
+
+.reading .prose blockquote {
+  margin-left: 0;
+  padding-left: var(--s4);
+  border-left: var(--s1) solid var(--term-rule);
+  color: var(--term-dim);
+}
+
+.reading .prose hr {
+  border: 0;
+  border-top: var(--s1) solid var(--term-rule);
+}
+
+.reading .prose code {
+  padding: 0 var(--s1);
+  background: var(--slate-700);
+  border-radius: 0;
+}
+
+.reading .prose pre {
+  overflow-x: auto;
+  padding: var(--s3) var(--s4);
+  background: var(--slate-800);
+  border: var(--s1) solid var(--term-rule);
+}
+
+.reading .prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.reading .prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.reading .dim {
+  color: var(--term-dim);
+}

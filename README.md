@@ -50,6 +50,30 @@ The first time you run the browser tests, install the browser: `npx playwright i
 
 After changing the share image's look (`src/pages/og.astro`), run `npm run og` and commit the new `public/og.png`.
 
+## Writing a blog post
+
+Posts are Markdown files in `src/content/blog/`. Push one to `main` and it appears at the top of `/blog`, on its own page at `/blog/<file-name>`, in the sitemap, in the RSS feed and on the homepage card.
+
+```markdown
+---
+title: How I built this cozy corner
+date: 2026-12-01
+description: A short summary, shown on the homepage card. Use **bold** for emphasis.
+topic: site          # any word or phrase, e.g. games, tech, life/philosophy
+video: mV9yIRuBD9Y   # optional: one of your own YouTube video IDs
+updated: 2026-12-05  # optional
+draft: true          # optional: a draft is published nowhere
+---
+
+Write the post here in Markdown. Use `##` for headings (the title is the page's `# ` heading).
+```
+
+- **The slug is the file name.** `how-i-built-this.md` lives at `/blog/how-i-built-this`. Renaming a file breaks its links, and nothing redirects the old address. The names `page`, `topic` and `rss` are reserved.
+- **Topics are free text.** The topic tabs and topic pages are built from the topics your published posts actually use, so a topic appears when its first post is published and disappears when it has none. Spellings that differ only by case or punctuation (`Life/Philosophy`, `life philosophy`) are one topic.
+- **A missing title, date, description or topic fails the build** with a message naming the file, and the previous deployment stays live.
+- **Video:** put the 11-character ID in `video`. The post shows it in a TV frame. A new video appears first as a plain "Watch on YouTube" screen; once the YouTube sync has captured its thumbnail and title (within about 10 minutes, or run the `youtube-sync` workflow by hand) the TV shows them.
+- Try it with `npm run dev` and open `/blog`.
+
 ## How the latest video gets onto the page (YouTube sync)
 
 A GitHub Actions workflow, `.github/workflows/youtube-sync.yml`, runs `scripts/youtube-sync.ts` about every 5 minutes. A separate Cloudflare Worker starts it (see "The sync timer" below), and the workflow's own cron `2-59/5 * * * *` is a backup: GitHub's scheduler ran it only 3–4 times a day.

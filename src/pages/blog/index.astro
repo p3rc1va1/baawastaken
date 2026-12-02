@@ -1,0 +1,8 @@
+---
+import FeedPage from '../../components/FeedPage.astro';
+import { getPosts } from '../../lib/blog/collection';
+
+const posts = await getPosts();
+---
+
+<FeedPage posts={posts} page={1} />

@@ -1,0 +1,71 @@
+---
+import { site } from '../data/site';
+import { isCurrent } from '../lib/nav';
+
+interface Props {
+  /** Pathname to mark as current. Defaults to the page being rendered. */
+  pathname?: string;
+}
+
+const { pathname = Astro.url.pathname } = Astro.props;
+---
+
+<nav class="site-nav" aria-label="Site">
+  <ul>
+    {
+      site.nav.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Little wooden signs on the wall. The current page is the jade one. */
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--s5);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h4);
+    line-height: 1;
+    color: var(--cream);
+    background: var(--wood);
+    border: var(--s1) solid var(--ink);
+    box-shadow:
+      inset 0 var(--s1) 0 var(--wood-hi),
+      inset 0 calc(var(--s1) * -1) 0 var(--wood-lo),
+      var(--s1) var(--s1) 0 var(--slate-900);
+  }
+
+  a:hover {
+    background: var(--wood-hi);
+    transform: translateY(calc(var(--s1) * -1));
+  }
+
+  a[aria-current='page'] {
+    color: var(--text-on-jade);
+    background: var(--jade);
+    box-shadow:
+      inset 0 var(--s1) 0 var(--jade-hi),
+      inset 0 calc(var(--s1) * -1) 0 var(--jade-lo),
+      var(--s1) var(--s1) 0 var(--slate-900);
+  }
+</style>
