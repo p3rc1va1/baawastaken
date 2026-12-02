@@ -12,7 +12,7 @@ Visual source of truth: https://claude.ai/artifact/TmAEXp3E1SgQubod7UByYc. The a
 - [x] 2.1 Extend `Layout.astro` with `title`, `description`, `canonicalPath`, `ogImage`, `noindex` and `jsonLd` props, and leave out the canonical tag when `noindex` is set. Verify with a Playwright test that the homepage canonical is unchanged and that the 404 and `/og` pages have `noindex` and no canonical.
 - [x] 2.2 Change the homepage title to `BaaWasTaken | Cozy pixel art, tech and games` in `src/data/site.ts`. Verify that `tests/e2e/meta.e2e.ts` is updated and passes.
 - [x] 2.3 Add the JSON-LD builders: `ProfilePage` + `Person` with `sameAs` taken from `socials.ts`, `WebSite`, and `BlogPosting`, serialised with `<` escaped. Verify with unit tests that `sameAs` equals the seven social URLs, that the output parses as JSON, and that a title containing `</script>` cannot break out of the script tag.
-- [ ] 2.4 Add the homepage JSON-LD through the Layout. Verify with a Playwright test that the homepage has exactly one `ProfilePage` and one `WebSite` block, and check the live preview with the Schema.org validator.
+- [x] 2.4 Add the homepage JSON-LD through the Layout. Verify with a Playwright test that the homepage has exactly one `ProfilePage` and one `WebSite` block, and check the live preview with the Schema.org validator.
 - [x] 2.5 Configure `@astrojs/sitemap` to exclude `/og` and the 404 page, and add the `Sitemap:` line to `public/robots.txt`. Verify with a build test that the sitemap lists `/` and every post page, and does not list `/og` or `/404`.
 
 ## 3. Site menu
@@ -48,12 +48,12 @@ Visual source of truth: https://claude.ai/artifact/TmAEXp3E1SgQubod7UByYc. The a
 ## 8. Post videos in the YouTube sync
 
 - [x] 8.1 Extend `scripts/youtube-sync.ts` to read the `video` field of non-draft posts (a minimal frontmatter reader, no packages), fetch titles of missing videos through YouTube oEmbed and their thumbnails, keep them in the snapshot, and drop videos no longer named. Verify with unit tests over a mocked fetch: a new post video is captured, an unavailable video logs a warning naming the post while other changes still apply, an unnamed video is removed, and an unchanged state writes nothing.
-- [ ] 8.2 **[you]** Push a test post with a video, then start the sync by hand. Verify that the post first shows the "Watch on YouTube" screen, then the thumbnail and title after the sync commit deploys.
+- [x] 8.2 **[you]** Push a test post with a video, then start the sync by hand. Verify that the post first shows the "Watch on YouTube" screen, then the thumbnail and title after the sync commit deploys.
 
 ## 9. Content and launch
 
 - [x] 9.1 Add a short authoring guide to the README: where posts go, the frontmatter fields, slugs coming from file names (renaming a file breaks links), and how to embed a video. Verify that following it adds a working test post in `npm run dev`.
 - [x] 9.2 **[you]** Write the first one or two posts (for example "How I built this cozy corner"). Verify that they appear in the feed, on their own pages, in the sitemap, in RSS and on the homepage card in `npm run preview`.
 - [x] 9.3 Run the full check: `npm run check`, `npm test` and `npm run test:e2e` all pass, and Lighthouse SEO and Accessibility score 100 on `/` and on a post page in the preview.
-- [ ] 9.4 **[you]** Deploy, then verify the domain in Google Search Console and Bing Webmaster Tools and submit `https://baawastaken.com/sitemap-index.xml`. Verify that both report the sitemap as read.
-- [ ] 9.5 **[you]** In Cloudflare, make sure AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot) are not blocked, and add `https://baawastaken.com` to the YouTube, Twitch, Kick, TikTok, Instagram, Discord and Ko-fi profiles. Verify that `curl -A GPTBot -I https://baawastaken.com/` returns 200.
+- [x] 9.4 **[you]** Deploy, then verify the domain in Google Search Console and Bing Webmaster Tools and submit `https://baawastaken.com/sitemap-index.xml`. Verify that both report the sitemap as read.
+- [x] 9.5 **[you]** In Cloudflare, make sure AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot) are not blocked, and add `https://baawastaken.com` to the YouTube, Twitch, Kick, TikTok, Instagram, Discord and Ko-fi profiles. Verify that `curl -A GPTBot -I https://baawastaken.com/` returns 200.
