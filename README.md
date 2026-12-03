@@ -110,6 +110,39 @@ Cloudflare builds and deploys every push to `main` (Workers Builds: build `npm r
 
 The domain setup (custom domains, the `www` redirect, HTTPS) is done once in the Cloudflare dashboard and is not in this repo.
 
+## Game pages (Videos)
+
+Each game the channel covers has a page at `/videos/<slug>` (the file name), listing every part in order from a YouTube playlist, and `/videos` lists all games.
+
+**Add a game:**
+
+1. On YouTube, make a **public** playlist with the game's long-form episodes in order. Playlist order is episode order.
+2. Add `src/content/games/<slug>.md`:
+
+   ```markdown
+   ---
+   name: Replaced
+   playlistId: PLxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   # the list= part of the playlist URL
+   order: 1                                          # optional: tab order, lower first
+   ---
+
+   Two or three sentences about the game. This is the intro on the page.
+   ```
+
+3. Push to `main`. The page, its tab, its overview entry and its sitemap entry appear after the deploy. Until the next sync has read the playlist, the page says the first episode is coming soon.
+
+A missing `name` or a bad `playlistId` fails the build with a message naming the file.
+
+**How fast pages update:** the YouTube sync (above) also reads every playlist with the YouTube Data API on each run, about every 5 minutes, and commits when something changed. A video added to or reordered in a playlist shows up after that commit deploys, typically 10–25 minutes. Private and deleted videos are left out. The build itself never contacts YouTube.
+
+**The API key:** the sync needs a YouTube Data API v3 key in the `YOUTUBE_API_KEY` GitHub Actions secret (repository → Settings → Secrets and variables → Actions). It exists nowhere else: not in the repo, the snapshot, the deployed site or the logs. Without it the sync fails and names the problem, and the site keeps its last version.
+
+**Run the sync locally:** copy `.env.example` to `.env` (git-ignored), put the key after `YOUTUBE_API_KEY=`, then `npm run sync` and commit `src/data/youtube.json` and `public/yt/`. The `.env` file is only for local runs: the scheduled sync on GitHub still needs the Actions secret.
+
+**Rotate the key:** in Google Cloud → APIs & Services → Credentials, create a new key restricted to *YouTube Data API v3*, put it in the `YOUTUBE_API_KEY` secret (replacing the old value), run the `youtube-sync` workflow once to confirm it succeeds, then delete the old key.
+
+**Try it locally without YouTube:** `GAMES_DIR=tests/fixtures/games YOUTUBE_SNAPSHOT=tests/fixtures/games-snapshot.json npm run dev` serves fixture games.
+
 ## Project layout
 
 ```
@@ -118,7 +151,8 @@ src/components/   Header, Shelf, LinkTile, LatestVideoTV, ContactCard, Room, ...
 src/sprites/      pixel art as text
 src/data/         links and site text
 src/styles/       tokens.css, base.css, motion.css
-src/lib/youtube/ feed parser and snapshot format (shared by the build and the sync)
+src/lib/youtube/ feed, playlist and snapshot code (shared by the build and the sync)
+src/content/games/ one Markdown file per game (name, playlist, intro)
 scripts/          YouTube sync, keep-alive, avatar and share-image generators
 worker/           the sync timer Worker (separate from the site; worker/wrangler.jsonc)
 .github/          the youtube-sync workflow

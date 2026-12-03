@@ -3,6 +3,7 @@
  * data from. Erasable TypeScript only, so the sync script can run it directly with Node.
  */
 import { isVideoId } from './feed.ts';
+import { isPlaylistId } from './playlist.ts';
 
 export interface SnapshotVideo {
   title: string;
@@ -18,9 +19,11 @@ export interface Snapshot {
   /** ID of the newest long-form upload, or null if none was ever captured. */
   latest: string | null;
   videos: Record<string, SnapshotVideo>;
+  /** Public video IDs of each game playlist, in playlist order, by playlist ID. Left out of the file while empty. */
+  playlists: Record<string, string[]>;
 }
 
-export const emptySnapshot = (channelId: string): Snapshot => ({ version: 1, channelId, latest: null, videos: {} });
+export const emptySnapshot = (channelId: string): Snapshot => ({ version: 1, channelId, latest: null, videos: {}, playlists: {} });
 
 /** Parses and validates snapshot JSON. Throws an Error that says what is wrong. */
 export function parseSnapshot(json: string): Snapshot {
@@ -55,7 +58,17 @@ export function parseSnapshot(json: string): Snapshot {
   if (latest !== null && typeof latest !== 'string') return bad('latest must be a video ID or null');
   if (typeof latest === 'string' && !(latest in out)) return bad(`latest "${latest}" is not in videos`);
 
-  return { version: 1, channelId: d['channelId'], latest: latest ?? null, videos: out };
+  const rawLists = d['playlists'] ?? {};
+  if (typeof rawLists !== 'object' || rawLists === null || Array.isArray(rawLists)) return bad('playlists must be an object');
+  const playlists: Record<string, string[]> = {};
+  for (const [pid, ids] of Object.entries(rawLists)) {
+    if (!isPlaylistId(pid)) return bad(`"${pid}" is not a playlist ID`);
+    if (!Array.isArray(ids)) return bad(`playlist ${pid} must be a list of video IDs`);
+    for (const id of ids) if (typeof id !== 'string' || !(id in out)) return bad(`playlist ${pid} names "${String(id)}", which is not in videos`);
+    playlists[pid] = [...(ids as string[])];
+  }
+
+  return { version: 1, channelId: d['channelId'], latest: latest ?? null, videos: out, playlists };
 }
 
 /** Deterministic JSON: sorted keys, two-space indent, trailing newline, no timestamps. */
@@ -71,5 +84,7 @@ export function serializeSnapshot(snapshot: Snapshot): string {
     }
     return value;
   };
-  return `${JSON.stringify(sort(snapshot), null, 2)}\n`;
+  const { playlists, ...rest } = snapshot;
+  const out = Object.keys(playlists).length ? snapshot : rest;
+  return `${JSON.stringify(sort(out), null, 2)}\n`;
 }

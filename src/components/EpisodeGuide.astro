@@ -1,0 +1,142 @@
+---
+import { thumbPath } from '../lib/youtube/feed.ts';
+import { formatPublished } from '../lib/youtube/feed.ts';
+import type { Episode } from '../lib/games/games.ts';
+
+interface Props {
+  episodes: Episode[];
+}
+
+const { episodes } = Astro.props;
+const newest = episodes.reduce<Episode | null>((best, e) => (!best || Date.parse(e.published) >= Date.parse(best.published) ? e : best), null);
+---
+
+<section class="guide" aria-labelledby="guide-title">
+  <div class="head">
+    <h2 id="guide-title">Episode guide</h2>
+    <p>{episodes.length} {episodes.length === 1 ? 'part' : 'parts'}, oldest first</p>
+  </div>
+  <ol>
+    {
+      episodes.map((e) => (
+        <li>
+          <a class:list={['row', { newest: e === newest }]} href={e.href} data-part={e.part}>
+            <img class="thumb" src={thumbPath(e.id)} alt="" width="136" height="76" loading="lazy" decoding="async" />
+            <span class="text">
+              <span class="title">{e.title}{e === newest && <span class="sr"> (newest)</span>}</span>
+            </span>
+            <time datetime={e.published}>{formatPublished(e.published)}</time>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .guide {
+    background: var(--slate-800);
+    border: var(--s1) solid var(--ink);
+    box-shadow: var(--shadow-1);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5);
+    background: var(--wood-lo);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h3);
+    color: var(--cream);
+  }
+
+  .head p {
+    font-size: var(--fs-body);
+    color: var(--peach);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: calc(var(--px) * 34) minmax(0, 1fr) auto;
+    gap: var(--s6);
+    align-items: center;
+    padding: var(--s3) var(--s5);
+    color: var(--cream);
+    border-top: var(--s1) solid var(--ink);
+  }
+
+  .row:hover {
+    background: var(--slate-700);
+  }
+
+  .row.newest {
+    color: var(--text-on-jade);
+    background: var(--jade);
+    --focus: var(--cream);
+  }
+
+  .row.newest:hover {
+    background: var(--jade-hi);
+  }
+
+  .thumb {
+    width: calc(var(--px) * 34);
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+    border: var(--s1) solid var(--ink);
+    background: var(--slate-900);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--px) / 2);
+    min-width: 0;
+  }
+
+  .title {
+    font-size: var(--fs-h4);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    font-size: var(--fs-body);
+    text-align: right;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639.98px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s4);
+      padding-inline: var(--s4);
+    }
+
+    .thumb {
+      display: none;
+    }
+  }
+</style>

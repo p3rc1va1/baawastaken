@@ -1,0 +1,103 @@
+---
+import VideosPage from '../../components/VideosPage.astro';
+import { getGames } from '../../lib/games/collection';
+import { overviewOrder } from '../../lib/games/games';
+import { videosOverviewDescription, videosOverviewJsonLd } from '../../lib/json-ld';
+import { formatPublished, thumbPath } from '../../lib/youtube/feed.ts';
+
+const games = overviewOrder(await getGames());
+---
+
+<VideosPage
+  title="Videos: every game series, in order | BaaWasTaken"
+  description={videosOverviewDescription}
+  canonicalPath="/videos"
+  tab="all"
+  jsonLd={[videosOverviewJsonLd()]}
+>
+  <h1 class="heading">All videos</h1>
+  <ul class="games">
+    {
+      games.map((g) => (
+        <li>
+          <a class="game" href={`/videos/${g.slug}`}>
+            {g.newest ? <img class="thumb" src={thumbPath(g.newest.id)} alt="" width="320" height="180" loading="lazy" decoding="async" /> : <span class="thumb blank" aria-hidden="true" />}
+            <span class="text">
+              <span class="name">{g.name}</span>
+              <span class="meta">
+                {g.newest ? (
+                  <>
+                    {g.episodes.length} {g.episodes.length === 1 ? 'part' : 'parts'}, latest <time datetime={g.newest.published}>{formatPublished(g.newest.published)}</time>
+                  </>
+                ) : (
+                  'First episode coming soon'
+                )}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</VideosPage>
+
+<style>
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-h2);
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--px) * 80)), 1fr));
+    gap: var(--s8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .game {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s4);
+    height: 100%;
+    color: var(--cream);
+    background: var(--slate-800);
+    border: var(--s1) solid var(--ink);
+    box-shadow: var(--shadow-1);
+  }
+
+  .game:hover {
+    background: var(--slate-700);
+  }
+
+  .thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--s1) solid var(--ink);
+    background: var(--slate-900);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--px);
+  }
+
+  .name {
+    font-size: var(--fs-h3);
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .meta {
+    font-size: var(--fs-body);
+    color: var(--mist-lo);
+  }
+</style>

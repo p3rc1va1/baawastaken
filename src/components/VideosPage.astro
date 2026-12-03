@@ -1,0 +1,58 @@
+---
+import { getGames } from '../lib/games/collection';
+import ChannelTabs from './ChannelTabs.astro';
+import Layout from './Layout.astro';
+import Room from './Room.astro';
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  /** A game's slug, or `all` on the overview. */
+  tab: string;
+  jsonLd?: readonly object[];
+}
+
+const { title, description, canonicalPath, tab, jsonLd = [] } = Astro.props;
+const games = await getGames();
+---
+
+<Layout title={title} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+  <Room>
+    <div class="videos">
+      <div class="menu"><SiteNav /></div>
+      <ChannelTabs games={games} current={tab} />
+      <main>
+        <slot />
+      </main>
+    </div>
+  </Room>
+</Layout>
+
+<style>
+  .videos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s10);
+    max-width: calc(var(--px) * 280);
+    margin-inline: auto;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s12);
+    min-width: 0;
+  }
+
+  .menu {
+    align-self: flex-end;
+  }
+
+  @media (max-width: 767.98px) {
+    .menu {
+      align-self: center;
+    }
+  }
+</style>

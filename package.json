@@ -13,7 +13,7 @@
     "check": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "sync": "node scripts/youtube-sync.ts",
+    "sync": "node --env-file-if-exists=.env scripts/youtube-sync.ts",
     "avatar": "tsx scripts/make-avatar.ts",
     "og": "astro build && tsx scripts/og.ts"
   },

@@ -21,6 +21,10 @@ The site SHALL keep a list of games in the repository, each with a URL slug, a d
 - **WHEN** a playlist contains a private or deleted video
 - **THEN** it is left out of the page without an error
 
+#### Scenario: Short in the playlist
+- **WHEN** a playlist contains a Short
+- **THEN** it is left out of the page and does not count towards part numbers
+
 ### Requirement: Game page
 Each game SHALL have a page at `/videos/<slug>` with the game's name as its single top-level heading, its intro, a "Watch from Part 1" button opening the first episode on YouTube within the playlist, and a "Playlist on YouTube" button opening the playlist.
 
@@ -44,15 +48,15 @@ The game page SHALL show the game's most recently published episode on a large T
 - **THEN** the browser opens the episode on youtube.com
 
 ### Requirement: Episode guide
-The game page SHALL list every episode oldest first (playlist order), each row showing its part number, title, publish date and thumbnail, linking to that video on YouTube within the playlist. The newest episode's row SHALL be highlighted in jade.
+The game page SHALL list every episode oldest first (playlist order), each row showing its title, publish date and thumbnail (the part number is not repeated: titles carry their own), linking to that video on YouTube within the playlist. The newest episode's row SHALL be highlighted in jade.
 
 #### Scenario: Reading the guide
 - **WHEN** a visitor reads the episode guide of a game with six episodes
-- **THEN** rows run from Part 1 to Part 6 and the Part 6 row is highlighted
+- **THEN** six rows run oldest to newest and the last row is highlighted
 
 #### Scenario: Narrow screen
 - **WHEN** the guide is viewed at 375px wide
-- **THEN** thumbnails are hidden and each row shows the part number, title and date without horizontal scrolling
+- **THEN** thumbnails are hidden and each row shows the title and date without horizontal scrolling
 
 ### Requirement: Empty playlist
 A game whose playlist has no public videos SHALL still have its page, showing its name, intro and a short message that the first episode is coming soon, with no TV or guide.

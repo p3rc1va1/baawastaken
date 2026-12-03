@@ -1,0 +1,124 @@
+---
+import { render } from 'astro:content';
+import EpisodeGuide from '../../components/EpisodeGuide.astro';
+import GameTv from '../../components/GameTv.astro';
+import VideosPage from '../../components/VideosPage.astro';
+import { getGames } from '../../lib/games/collection';
+import { gameDescription, gameTitle } from '../../lib/games/games';
+import { gamePageJsonLd } from '../../lib/json-ld';
+
+export async function getStaticPaths() {
+  return (await getGames()).map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const { Content } = await render(game.entry);
+const description = gameDescription(game);
+const { newest } = game;
+const jsonLd = gamePageJsonLd({ slug: game.slug, name: game.name, description, featured: newest });
+---
+
+<VideosPage title={gameTitle(game)} description={description} canonicalPath={`/videos/${game.slug}`} tab={game.slug} jsonLd={[jsonLd]}>
+  <section class="game" aria-labelledby="game-title">
+    {newest && <div class="tv"><GameTv video={{ id: newest.id, title: newest.title, part: newest.part }} fallbackHref={newest.href} /></div>}
+    <div class="info">
+      <h1 id="game-title">{game.name}</h1>
+      <div class="intro"><Content /></div>
+      {game.firstHref === null && <p class="soon">The first episode is coming soon.</p>}
+      <div class="buttons">
+        {game.firstHref && <a class="btn jade" href={game.firstHref}>Watch from Part 1</a>}
+        <a class="btn cream" href={game.playlistHref}>Playlist on YouTube</a>
+      </div>
+    </div>
+  </section>
+  {newest && <EpisodeGuide episodes={game.episodes} />}
+</VideosPage>
+
+<style>
+  .game {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s10);
+    align-items: center;
+  }
+
+  .tv {
+    flex: 2 1 calc(var(--px) * 130);
+    min-width: 0;
+  }
+
+  .info {
+    flex: 1 1 calc(var(--px) * 70);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    justify-content: center;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: calc(var(--px) * 20);
+    line-height: 0.85;
+    color: var(--white);
+    overflow-wrap: anywhere;
+  }
+
+  .intro,
+  .soon {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+    line-height: 1.25;
+    color: var(--cream);
+  }
+
+  .intro :global(p + p) {
+    margin-top: var(--s3);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+    margin-top: var(--s2);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--s12);
+    padding: 0 var(--s5);
+    font-family: var(--font-display);
+    font-size: var(--fs-h4);
+    border: var(--s1) solid var(--ink);
+  }
+
+  .btn:hover {
+    transform: translate(calc(var(--s1) * -1), calc(var(--s1) * -1));
+  }
+
+  .jade {
+    color: var(--text-on-jade);
+    background: var(--jade);
+    box-shadow:
+      inset var(--s1) var(--s1) 0 var(--jade-hi),
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--jade-lo),
+      var(--s1) var(--s1) 0 var(--ink);
+  }
+
+  .cream {
+    color: var(--text-dark);
+    background: var(--cream);
+    box-shadow:
+      inset calc(var(--s1) * -1) calc(var(--s1) * -1) 0 var(--cream-lo),
+      var(--s1) var(--s1) 0 var(--ink);
+    --focus: var(--cream);
+  }
+
+  @media (max-width: 639.98px) {
+    h1 {
+      font-size: calc(var(--px) * 14);
+    }
+  }
+</style>

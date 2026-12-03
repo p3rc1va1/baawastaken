@@ -1,0 +1,53 @@
+{
+  "channelId": "UC-test",
+  "latest": "cccccccccc1",
+  "playlists": {
+    "PLalphaalphaalphaalphaalphaalpha1": [
+      "aaaaaaaaa01",
+      "aaaaaaaaa02",
+      "aaaaaaaaa03",
+      "aaaaaaaaa04",
+      "aaaaaaaaa05",
+      "aaaaaaaaa06"
+    ],
+    "PLbetabetabetabetabetabetabeta22": []
+  },
+  "version": 1,
+  "videos": {
+    "aaaaaaaaa01": {
+      "published": "2026-10-10T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 1"
+    },
+    "aaaaaaaaa02": {
+      "published": "2026-10-11T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 2"
+    },
+    "aaaaaaaaa03": {
+      "published": "2026-10-12T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 3"
+    },
+    "aaaaaaaaa04": {
+      "published": "2026-10-13T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 4"
+    },
+    "aaaaaaaaa05": {
+      "published": "2026-10-14T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 5"
+    },
+    "aaaaaaaaa06": {
+      "published": "2026-10-15T12:00:00.000Z",
+      "thumbSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Alpha part 6: tricky & \"quoted\""
+    },
+    "cccccccccc1": {
+      "published": "2026-11-30T00:00:00.000Z",
+      "thumbSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "title": "Newest elsewhere"
+    }
+  }
+}

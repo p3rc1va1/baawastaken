@@ -15,6 +15,7 @@ export const site = {
   /** The site menu, in order. Pages add themselves here. */
   nav: [
     { label: 'Home', href: '/' },
+    { label: 'Videos', href: '/videos' },
     { label: 'Blog', href: '/blog' },
   ],
   canonicalUrl: 'https://baawastaken.com/',

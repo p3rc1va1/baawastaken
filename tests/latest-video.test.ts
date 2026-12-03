@@ -8,6 +8,7 @@ const withVideo: Snapshot = {
   version: 1,
   channelId: 'UC-x',
   latest: 'aaaaaaaaaaa',
+  playlists: {},
   videos: { aaaaaaaaaaa: { title: 'Hello', published: '2026-11-01T00:00:00.000Z', thumbSha256: 'a'.repeat(64) } },
 };
 

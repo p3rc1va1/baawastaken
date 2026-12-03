@@ -95,7 +95,7 @@ test('the screen reader outline names the menu and the card, and decoration stay
     walk(document.body);
     return out;
   });
-  expect(links.slice(0, 2)).toEqual(['Home', 'Blog']);
+  expect(links.slice(0, 3)).toEqual(['Home', 'Videos', 'Blog']);
   expect(links.some((l) => /Latest post: .*Fixture post 20.*Read in Blog/.test(l))).toBe(true);
   const exposedSvgs = await page.evaluate(() => [...document.querySelectorAll('svg')].filter((s) => !s.closest('[aria-hidden="true"]')).length);
   expect(exposedSvgs).toBe(0);

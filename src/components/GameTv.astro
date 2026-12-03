@@ -1,0 +1,30 @@
+---
+import TvPlayer from './TvPlayer.astro';
+
+interface Props {
+  video: { id: string; title: string; part: number };
+  /** Where the TV leads without a captured thumbnail (the episode on YouTube). */
+  fallbackHref: string;
+}
+
+const { video, fallbackHref } = Astro.props;
+---
+
+<div class="game-tv">
+  <TvPlayer video={video} fallbackHref={fallbackHref} />
+  <p class="now">Now showing: Part {video.part}</p>
+</div>
+
+<style>
+  .game-tv {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    min-width: 0;
+  }
+
+  .now {
+    font-size: var(--fs-body);
+    color: var(--mist-lo);
+  }
+</style>

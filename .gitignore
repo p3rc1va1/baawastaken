@@ -10,3 +10,7 @@ dist-fixtures/
 dist-empty/
 dist-test/
 localhost_*.report.html
+dist-games/
+.env
+.env.*
+!.env.example

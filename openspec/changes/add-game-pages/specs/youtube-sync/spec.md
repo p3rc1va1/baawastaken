@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Game playlists
-On every run the sync SHALL read the playlist of every game in the repository's game list through the YouTube Data API, and store each playlist's public videos in playlist order with their ID, title and publish date, together with their thumbnails. Private and deleted videos SHALL be left out.
+On every run the sync SHALL read the playlist of every game in the repository's game list through the YouTube Data API, and store each playlist's public videos in playlist order with their ID, title and publish date, together with their thumbnails. Private and deleted videos SHALL be left out, and so SHALL Shorts, recognised by a length of three minutes or less.
 
 #### Scenario: Video added to a playlist
 - **WHEN** the owner adds a video to a game's playlist

@@ -72,3 +72,55 @@ export function blogPostingJsonLd(post: BlogPostingInput): JsonLd {
     isPartOf: { '@type': 'WebSite', '@id': `${siteUrl}#website`, name: site.name, url: siteUrl },
   };
 }
+
+export interface GamePageInput {
+  slug: string;
+  name: string;
+  /** The page description (intro's first sentence plus the part). */
+  description: string;
+  featured: { id: string; title: string; published: string; part: number } | null;
+}
+
+/** A game page: a CollectionPage whose main entity is the featured episode as a VideoObject. */
+export function gamePageJsonLd(game: GamePageInput): JsonLd {
+  const url = absolute(`/videos/${game.slug}`);
+  const page: JsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${url}#page`,
+    url,
+    name: `${game.name} playthrough`,
+    description: game.description,
+    isPartOf: { '@type': 'WebSite', '@id': `${siteUrl}#website`, name: site.name, url: siteUrl },
+  };
+  if (game.featured) {
+    const f = game.featured;
+    page['mainEntity'] = {
+      '@type': 'VideoObject',
+      '@id': `${url}#video`,
+      name: f.title,
+      description: game.description,
+      thumbnailUrl: absolute(`/yt/${f.id}.jpg`),
+      uploadDate: f.published,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${f.id}`,
+      contentUrl: `https://www.youtube.com/watch?v=${f.id}`,
+    };
+  }
+  return page;
+}
+
+/** The videos overview. */
+export function videosOverviewJsonLd(): JsonLd {
+  const url = absolute('/videos');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${url}#page`,
+    url,
+    name: 'Videos',
+    description: videosOverviewDescription,
+    isPartOf: { '@type': 'WebSite', '@id': `${siteUrl}#website`, name: site.name, url: siteUrl },
+  };
+}
+
+export const videosOverviewDescription = 'Every game series on the BaaWasTaken channel, with each part in order.';

@@ -14,7 +14,7 @@ test('tab order follows the reading order: the menu, seven platforms, the video,
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   const order: string[] = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 16; i++) {
     await page.keyboard.press('Tab');
     order.push(
       await page.evaluate(() => {
@@ -26,10 +26,10 @@ test('tab order follows the reading order: the menu, seven platforms, the video,
   // The latest post card (when a post exists) sits between the video and the contact card.
   const card = order.findIndex((o) => /Latest post:/.test(o));
   if (card >= 0) order.splice(card, 1);
-  expect(order.slice(0, 2)).toEqual(['Home', 'Blog']);
-  expect(order.slice(2, 9)).toEqual(['YouTube', 'Instagram', 'TikTok', 'Ko-fi', 'Twitch', 'Kick', 'Discord']);
-  expect(order[9]).toMatch(/^Play video: /);
-  expect(order.slice(10)).toEqual([
+  expect(order.slice(0, 3)).toEqual(['Home', 'Videos', 'Blog']);
+  expect(order.slice(3, 10)).toEqual(['YouTube', 'Instagram', 'TikTok', 'Ko-fi', 'Twitch', 'Kick', 'Discord']);
+  expect(order[10]).toMatch(/^Play video: /);
+  expect(order.slice(11)).toEqual([
     'hello@baawastaken.com',
     'Copy email (hello@baawastaken.com)',
     'business@baawastaken.com',
