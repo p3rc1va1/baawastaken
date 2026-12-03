@@ -1,5 +1,7 @@
 # baawastaken.com
 
+[![How baawastaken.com works: a Cloudflare cron Worker starts the youtube-sync GitHub Action every 5 minutes, which reads YouTube and commits to main only when something changed; every push to main is built by Astro and served by Cloudflare as static files](docs/architecture.svg)](https://claude.ai/artifact/Ku2TnQVrGNCTSUaXx5Tx88)
+
 The home page of **BaaWasTaken**: a cozy pixel-art room with a shelf of links to every channel (YouTube, Twitch, Kick, Discord, Instagram, TikTok, Ko-fi), a TV showing the newest YouTube upload, and a "Say hi" card.
 
 It is a static [Astro](https://astro.build) site served from [Cloudflare](https://developers.cloudflare.com/workers/static-assets/) as plain static files: no code runs when someone visits. A GitHub Actions job, started every 5 minutes by a small separate Cloudflare timer, keeps the latest YouTube video up to date (see below).
