@@ -136,11 +136,15 @@ The homepage SHALL load no analytics, advertising or third-party tracking script
 - **THEN** every request goes to `baawastaken.com`, including the latest video thumbnail, which is served through `baawastaken.com`
 
 ### Requirement: Site menu
-The homepage header SHALL include a minimal site menu linking to Home (`/`) and Posts (`/blog`), with Home marked as the current page. The menu SHALL use the site's pixel font and brand colours and SHALL NOT replace or push aside the avatar and wordmark.
+The homepage header SHALL include a minimal site menu linking to Home (`/`), Videos (`/videos`) and Blog (`/blog`), in that order, with Home marked as the current page. The menu SHALL use the site's pixel font and brand colours and SHALL NOT replace or push aside the avatar and wordmark.
 
 #### Scenario: Opening the blog from the menu
 - **WHEN** a visitor activates Blog in the homepage menu
 - **THEN** they arrive at `/blog`
+
+#### Scenario: Opening videos from the menu
+- **WHEN** a visitor activates Videos in the homepage menu
+- **THEN** they arrive at `/videos`
 
 #### Scenario: Current page marked
 - **WHEN** a visitor views the homepage menu

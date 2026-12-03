@@ -4,14 +4,14 @@ Visual source of truth: https://claude.ai/artifact/TmAEXp3E1SgQubod7UByYc#artboa
 
 ## 1. Accounts and setup
 
-- [ ] 1.1 **[you]** Create one public YouTube playlist per game (Replaced, Deadlock) with long-form episodes in order. Verify that each playlist URL opens logged out.
-- [ ] 1.2 **[you]** Create a YouTube Data API v3 key in Google Cloud, restricted to that API, and add it as the `YOUTUBE_API_KEY` GitHub Actions secret. Verify that it shows under the repository's Actions secrets and that `git grep` doesn't find it.
+- [x] 1.1 **[you]** Create one public YouTube playlist per game (Replaced, Deadlock) with long-form episodes in order. Verify that each playlist URL opens logged out.
+- [x] 1.2 **[you]** Create a YouTube Data API v3 key in Google Cloud, restricted to that API, and add it as the `YOUTUBE_API_KEY` GitHub Actions secret. Verify that it shows under the repository's Actions secrets and that `git grep` doesn't find it.
 
 ## 2. Game data and sync
 
 - [x] 2.1 Define the `games` content collection (name, playlistId, optional order; body = intro) and add `replaced.md` and `deadlock.md` with draft intros. Verify with unit tests that a bad playlist ID or a missing name fails the build with the file name. **[you]** Rewrite the intros.
 - [x] 2.2 Extend `scripts/youtube-sync.ts` to read the game files and fetch every playlist: paging, skipping private and deleted videos, storing order under `playlists[...]`, thumbnails through the existing path, the key scrubbed from logs and errors, and any failure changing nothing. Verify with unit tests over recorded API fixtures: two pages of results, a private item, a deleted item, an empty playlist, HTTP 403 (no files changed, the log names the game and doesn't contain the key), a missing key, and an unchanged state (no writes).
-- [ ] 2.3 Pass `YOUTUBE_API_KEY` to the sync step in `.github/workflows/youtube-sync.yml`. Verify that `actionlint` passes and that a manual run on `main` commits the playlists. **[you]** Start the run.
+- [x] 2.3 Pass `YOUTUBE_API_KEY` to the sync step in `.github/workflows/youtube-sync.yml`. Verify that `actionlint` passes and that a manual run on `main` commits the playlists. **[you]** Start the run.
 
 ## 3. Pages
 
@@ -28,5 +28,5 @@ Visual source of truth: https://claude.ai/artifact/TmAEXp3E1SgQubod7UByYc#artboa
 ## 5. Docs and launch
 
 - [x] 5.1 Document in the README how to add a game (playlist plus Markdown file), how quickly pages update, and how to rotate the API key. Verify by following "add a game" with a fixture snapshot, which produces a new page locally.
-- [ ] 5.2 Run the full check: `npm run check`, `npm test` and `npm run test:e2e` pass, and Lighthouse SEO and Accessibility score 100 on `/videos/replaced` in the preview.
-- [ ] 5.3 **[you]** After the deploy, add a video to a playlist. Verify that it appears on the game page within about 25 minutes through a sync commit, and that Search Console picks up `/videos/replaced` from the sitemap.
+- [x] 5.2 Run the full check: `npm run check`, `npm test` and `npm run test:e2e` pass, and Lighthouse SEO and Accessibility score 100 on `/videos/replaced` in the preview.
+- [x] 5.3 **[you]** After the deploy, add a video to a playlist. Verify that it appears on the game page within about 25 minutes through a sync commit, and that Search Console picks up `/videos/replaced` from the sitemap.
