@@ -1,6 +1,6 @@
 {
   "channelId": "UC-MLQMe0PJR6v2d14VVb5fg",
-  "latest": "mV9yIRuBD9Y",
+  "latest": "Ul816zBdKwg",
   "playlists": {
     "PLRx-gaALNtzE": [
       "g8A9jSwn5nc",
@@ -38,6 +38,11 @@
       "published": "2026-11-11T00:32:19.000Z",
       "thumbSha256": "77f3ece700f58c5a0a98660d6c85639080db1dce8ca7d21181b67dcb1e9d5bf1",
       "title": "Paradox of Deadlock ⌛"
+    },
+    "Ul816zBdKwg": {
+      "published": "2026-12-04T07:30:36.000Z",
+      "thumbSha256": "62c4e9ee62d5b8a16ec24ee0910cae00f6513aed1f2b0b33178d0e6d3d14faf1",
+      "title": "How to Host a Static Website Infinitely for Free"
     },
     "cstFvvIVjeA": {
       "published": "2026-10-24T22:40:40.000Z",
