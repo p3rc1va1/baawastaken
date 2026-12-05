@@ -1,8 +1,9 @@
 {
   "channelId": "UC-MLQMe0PJR6v2d14VVb5fg",
-  "latest": "Ul816zBdKwg",
+  "latest": "1yJH9TJNIVw",
   "playlists": {
     "PLRx-gaALNtzE": [
+      "1yJH9TJNIVw",
       "g8A9jSwn5nc",
       "TpiON27z4N0"
     ],
@@ -19,6 +20,11 @@
   },
   "version": 1,
   "videos": {
+    "1yJH9TJNIVw": {
+      "published": "2026-12-05T07:30:17.000Z",
+      "thumbSha256": "5b40126ea0cd0fa62a3c26735bc9948d8fdb8065070a35e7699bcfa6658ea026",
+      "title": "Bebop Laser Services - Deadlock"
+    },
     "MyCkK8xeVpo": {
       "published": "2026-11-25T23:47:21.000Z",
       "thumbSha256": "97cc6861187accb84a3859d0a6563f02d1a8de79103d35c1fe29226ee408fbbe",
@@ -38,11 +44,6 @@
       "published": "2026-11-11T00:32:19.000Z",
       "thumbSha256": "77f3ece700f58c5a0a98660d6c85639080db1dce8ca7d21181b67dcb1e9d5bf1",
       "title": "Paradox of Deadlock ⌛"
-    },
-    "Ul816zBdKwg": {
-      "published": "2026-12-04T07:30:36.000Z",
-      "thumbSha256": "62c4e9ee62d5b8a16ec24ee0910cae00f6513aed1f2b0b33178d0e6d3d14faf1",
-      "title": "How to Host a Static Website Infinitely for Free"
     },
     "cstFvvIVjeA": {
       "published": "2026-10-24T22:40:40.000Z",
