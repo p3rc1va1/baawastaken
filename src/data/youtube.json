@@ -7,19 +7,7 @@
       "g8A9jSwn5nc",
       "TpiON27z4N0"
     ],
-    "PLV0bCHBax5R0": [
-      "hJ3Zc_HWYLU",
-      "TBkkCNfQvos",
-      "cstFvvIVjeA",
-      "yUZCgaZzowg",
-      "pRP-9Ck9qHc",
-      "QUrpZBWwGpE",
-      "MyCkK8xeVpo",
-      "mV9yIRuBD9Y",
-      "Saw2Ibze9h0",
-      "IeEwQUf8LeE",
-      "6c7orHtWKKo"
-    ]
+    "PLV0bCHBax5R0": []
   },
   "version": 1,
   "videos": {
@@ -33,65 +21,15 @@
       "thumbSha256": "4b3b70806b449db1408a4906d6a0a083b4c7b41915fff10fe974c3298d6bd082",
       "title": "I R.E.A.C.H 🤖 - Replaced"
     },
-    "IeEwQUf8LeE": {
-      "published": "2026-12-08T10:00:16.000Z",
-      "thumbSha256": "a83ff12b756e5c3dc917e3fb838200bdb323dc8cf82453d1c3e084739f17c5a8",
-      "title": "The End or Beginning? - Replaced"
-    },
-    "MyCkK8xeVpo": {
-      "published": "2026-11-25T23:47:21.000Z",
-      "thumbSha256": "97cc6861187accb84a3859d0a6563f02d1a8de79103d35c1fe29226ee408fbbe",
-      "title": "Can I Pet That Dawg - Replaced"
-    },
-    "QUrpZBWwGpE": {
-      "published": "2026-11-23T00:25:07.000Z",
-      "thumbSha256": "69f5c2e01422d5a24c9c5a21ebe0725496694fd1dfbb6fce3575b683b548791e",
-      "title": "Last Wishes of a Man - Replaced"
-    },
-    "Saw2Ibze9h0": {
-      "published": "2026-12-07T10:00:04.000Z",
-      "thumbSha256": "27006d0f2b22c23af7ebba7c0e68d5268674afe17e3bd6960a0ea683dd9dc2dd",
-      "title": "Everybody Needs Phoenix City Walls Protection - Replaced"
-    },
-    "TBkkCNfQvos": {
-      "published": "2026-10-22T23:39:48.000Z",
-      "thumbSha256": "f7af4cc2e8e3d713a0e03e1e446648750008078f93f83265bbe805dcef4917b5",
-      "title": "Meeting the Matriarch! - Replaced"
-    },
     "TpiON27z4N0": {
       "published": "2026-11-11T00:32:19.000Z",
       "thumbSha256": "77f3ece700f58c5a0a98660d6c85639080db1dce8ca7d21181b67dcb1e9d5bf1",
       "title": "Paradox of Deadlock ⌛"
     },
-    "cstFvvIVjeA": {
-      "published": "2026-10-24T22:40:40.000Z",
-      "thumbSha256": "d2b75ca6af31974af002ea2e643eb7b469fb9d5732b992b0e4a3f83abe4c1ddb",
-      "title": "Getting Distracted by Sidequests - Replaced"
-    },
     "g8A9jSwn5nc": {
       "published": "2026-11-21T01:22:10.000Z",
       "thumbSha256": "d952bd8256282173c7d7eb47bd571330a93358e712123c44a4bf67d4f28c4916",
       "title": "Deadlock Girlfriend Tutorial"
-    },
-    "hJ3Zc_HWYLU": {
-      "published": "2026-10-11T22:50:03.000Z",
-      "thumbSha256": "4522572ce597f2ad23693d72c7c0e0f694d4cc572447065500de39abd8f2ab20",
-      "title": "This Game Looks Insane! - Replaced"
-    },
-    "mV9yIRuBD9Y": {
-      "published": "2026-11-27T07:00:36.000Z",
-      "thumbSha256": "fa8c04230d6c2a26b481a92abfa964817288d620a828b9300d2e785350308d41",
-      "title": "Phoenixpoly Is the New Monopoly - Replaced"
-    },
-    "pRP-9Ck9qHc": {
-      "published": "2026-11-09T00:18:59.000Z",
-      "thumbSha256": "33047a55eb6a86202af0d1daea19037719be11cc73a6b9458eb479c97524ba14",
-      "title": "Where is uncle Ben? - Replaced"
-    },
-    "yUZCgaZzowg": {
-      "published": "2026-11-01T01:53:12.000Z",
-      "thumbSha256": "9e5e6c7fefb54bdda90f9b84ceb33495390281e47205890e990315dd39179198",
-      "title": "Stopping the Termite Infestation! - Replaced"
     }
   }
 }
