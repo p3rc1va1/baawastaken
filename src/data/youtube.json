@@ -1,6 +1,6 @@
 {
   "channelId": "UC-MLQMe0PJR6v2d14VVb5fg",
-  "latest": "IeEwQUf8LeE",
+  "latest": "6c7orHtWKKo",
   "playlists": {
     "PLRx-gaALNtzE": [
       "1yJH9TJNIVw",
@@ -17,7 +17,8 @@
       "MyCkK8xeVpo",
       "mV9yIRuBD9Y",
       "Saw2Ibze9h0",
-      "IeEwQUf8LeE"
+      "IeEwQUf8LeE",
+      "6c7orHtWKKo"
     ]
   },
   "version": 1,
@@ -26,6 +27,11 @@
       "published": "2026-12-05T07:30:17.000Z",
       "thumbSha256": "5b40126ea0cd0fa62a3c26735bc9948d8fdb8065070a35e7699bcfa6658ea026",
       "title": "Bebop Laser Services - Deadlock"
+    },
+    "6c7orHtWKKo": {
+      "published": "2026-12-09T10:00:25.000Z",
+      "thumbSha256": "4b3b70806b449db1408a4906d6a0a083b4c7b41915fff10fe974c3298d6bd082",
+      "title": "I R.E.A.C.H 🤖 - Replaced"
     },
     "IeEwQUf8LeE": {
       "published": "2026-12-08T10:00:16.000Z",
