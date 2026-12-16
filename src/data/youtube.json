@@ -1,6 +1,6 @@
 {
   "channelId": "UC-MLQMe0PJR6v2d14VVb5fg",
-  "latest": "rSJcV2TJlzY",
+  "latest": "V2EkS-5Rd-A",
   "playlists": {
     "PLRx-gaALNtzE": [
       "1yJH9TJNIVw",
@@ -19,7 +19,8 @@
       "Saw2Ibze9h0",
       "IeEwQUf8LeE",
       "6c7orHtWKKo",
-      "rSJcV2TJlzY"
+      "rSJcV2TJlzY",
+      "V2EkS-5Rd-A"
     ]
   },
   "version": 1,
@@ -63,6 +64,11 @@
       "published": "2026-11-11T00:32:19.000Z",
       "thumbSha256": "77f3ece700f58c5a0a98660d6c85639080db1dce8ca7d21181b67dcb1e9d5bf1",
       "title": "Paradox of Deadlock ⌛"
+    },
+    "V2EkS-5Rd-A": {
+      "published": "2026-12-16T12:00:40.000Z",
+      "thumbSha256": "4c0712cf9fadfbdc7f401ae3f2a0238eff1f3a2723237fcdcac1e950f4032406",
+      "title": "The End? - Replaced"
     },
     "cstFvvIVjeA": {
       "published": "2026-10-24T22:40:40.000Z",
